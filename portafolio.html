@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi Portafolio de Inversiones</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="Mi Portafolio">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi Portafolio">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --border: #e4e9f2;
+    --border-strong: #d1d8e3;
+    --text: #1a2332;
+    --text-soft: #5b6778;
+    --text-muted: #8a94a6;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff4ff;
+    --success: #16a34a;
+    --success-soft: #ecfdf5;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warning: #d97706;
+    --warning-soft: #fef3c7;
+    --warning-strong: #92400e;
+    --warning-border: #fbbf24;
+    --warning-code-bg: #fffbeb;
+    --warning-code-border: #fde68a;
+    --table-head-bg: #fafbfd;
+    --row-hover: #f7f9fc;
+    --modal-backdrop: rgba(15,23,42,.4);
+    --toast-bg: #1a2332;
+    --toast-fg: #ffffff;
+    --chip-div-bg: #fef3c7;
+    --chip-drip-bg: #ede9fe;
+    --chip-drip-fg: #6d28d9;
+    --chart-grid: #eef1f6;
+    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
+    --shadow-lg: 0 10px 30px rgba(15,23,42,.08);
+    --radius: 10px;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f141c;
+    --card: #1a212c;
+    --border: #283040;
+    --border-strong: #3a4356;
+    --text: #e8ecf3;
+    --text-soft: #a0aabd;
+    --text-muted: #6f7a8e;
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: #1e2a44;
+    --success: #34d399;
+    --success-soft: #0f2e22;
+    --danger: #f87171;
+    --danger-soft: #311318;
+    --warning: #fbbf24;
+    --warning-soft: #3a2c0e;
+    --warning-strong: #fcd34d;
+    --warning-border: #92651a;
+    --warning-code-bg: #2a200c;
+    --warning-code-border: #5a4310;
+    --table-head-bg: #20283a;
+    --row-hover: #232b3c;
+    --modal-backdrop: rgba(0,0,0,.6);
+    --toast-bg: #2b3548;
+    --toast-fg: #ffffff;
+    --chip-div-bg: #3a2c0e;
+    --chip-drip-bg: #2a1f48;
+    --chip-drip-fg: #c4b5fd;
+    --chart-grid: #283040;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.2);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .topbar h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .topbar .sub { color: var(--text-soft); font-size: 13px; margin-top: 2px; }
+  .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  button, .btn {
+    font: inherit;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-weight: 500;
+  }
+  button:hover, .btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: var(--primary-hover); color: #fff; }
+  button.danger { color: var(--danger); }
+  button.danger:hover { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  button.ghost { background: transparent; border-color: transparent; }
+  button.ghost:hover { background: var(--primary-soft); border-color: transparent; }
+  button.small { padding: 4px 8px; font-size: 12px; }
+
+  /* Summary cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 6px;
+    letter-spacing: -.01em;
+  }
+  .stat-sub {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+  .pos { color: var(--success); }
+  .neg { color: var(--danger); }
+  .neu { color: var(--text-soft); }
+  .arrow { display: inline-block; margin-right: 4px; font-size: 11px; }
+
+  /* Section */
+  section.block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .section-head .meta { font-size: 12px; color: var(--text-muted); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  /* La tabla Posiciones se dimensiona según su contenido visible, así al ocultar
+     columnas el ancho total se reduce en vez de estirar las que quedan. */
+  #positionsTable { width: auto; min-width: 0; }
+  th, td {
+    text-align: right;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-muted);
+    background: var(--table-head-bg);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.expand-row td {
+    background: var(--table-head-bg);
+    padding: 0;
+  }
+  tr.expand-row .inner { padding: 12px 16px 16px 16px; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover { background: var(--row-hover); }
+  .ticker-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .ticker-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .ticker-name { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+
+  /* Chart */
+  .chart-wrap { position: relative; height: 320px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: var(--modal-backdrop);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; }
+  .modal-body { padding: 20px; }
+  .modal-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Form */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-soft);
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+  }
+  .field input:focus, .field select:focus {
+    outline: 2px solid var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .help { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* Pill / chips */
+  .chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .chip.buy { background: var(--success-soft); color: var(--success); }
+  .chip.sell { background: var(--danger-soft); color: var(--danger); }
+  .chip.div { background: var(--chip-div-bg); color: var(--warning); }
+  .chip.drip { background: var(--chip-drip-bg); color: var(--chip-drip-fg); }
+
+  /* Empty / status */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .empty p { margin: 4px 0; }
+  .status-bar {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--toast-bg);
+    color: var(--toast-fg);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .25s ease;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Tabs */
+  .tabs-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  /* Degradado a la derecha que insinúa contenido oculto */
+  .tabs-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    width: 28px; height: 100%;
+    background: linear-gradient(to right, transparent, var(--card));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .tabs-wrap.has-overflow::after { opacity: 1; }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { height: 6px; }
+  .tabs::-webkit-scrollbar-track { background: transparent; }
+  .tabs::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 3px;
+  }
+  .tabs::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  .tab {
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-soft);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    border-radius: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tab:hover { background: transparent; color: var(--primary); border-color: transparent; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* Sortable column headers */
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    padding-right: 22px;
+  }
+  th.sortable:hover { color: var(--text-soft); }
+  th.sortable .sort-ind {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 9px;
+    color: var(--text-muted);
+    opacity: .35;
+    line-height: 1;
+  }
+  th.sortable.sorted .sort-ind { opacity: 1; color: var(--primary); }
+
+  /* Theme + Privacy toggle buttons (icon-only) */
+  .theme-toggle, .icon-btn {
+    width: 36px; height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .theme-toggle .icon-sun { display: none; }
+  .theme-toggle .icon-moon { display: inline; }
+  [data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+  [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+  .privacy-toggle .icon-eye-off { display: none; }
+  .privacy-toggle .icon-eye-on { display: inline; }
+  body.private .privacy-toggle .icon-eye-off { display: inline; }
+  body.private .privacy-toggle .icon-eye-on { display: none; }
+  body.private .privacy-toggle {
+    background: var(--warning-soft);
+    border-color: var(--warning);
+    color: var(--warning);
+  }
+
+  /* Sensitive value mask — when body has .private, money shown as bullets */
+  body.private .private-val { letter-spacing: .15em; color: var(--text-muted); font-weight: 600; }
+
+  /* Column visibility menu */
+  .col-menu-wrap { position: relative; display: inline-block; }
+  .col-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    padding: 8px 4px;
+    min-width: 200px;
+    z-index: 50;
+  }
+  .col-menu.open { display: block; }
+  .col-menu .col-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    border-radius: 4px;
+  }
+  .col-menu .col-item:hover { background: var(--row-hover); }
+  .col-menu .col-item input[type="checkbox"] { margin: 0; cursor: pointer; }
+  .col-menu .col-divider { height: 1px; background: var(--border); margin: 6px 8px; }
+  .col-menu .col-actions {
+    display: flex; gap: 8px; padding: 4px 12px 2px 12px;
+  }
+  .col-menu .col-actions button { font-size: 11px; padding: 4px 8px; }
+
+  /* Hidden columns: driven by data-hide-cols attribute on the table */
+  [data-hide-cols~="shares"] [data-col="shares"],
+  [data-hide-cols~="avgPrice"] [data-col="avgPrice"],
+  [data-hide-cols~="currentPrice"] [data-col="currentPrice"],
+  [data-hide-cols~="costBasis"] [data-col="costBasis"],
+  [data-hide-cols~="marketValue"] [data-col="marketValue"],
+  [data-hide-cols~="unrealized"] [data-col="unrealized"],
+  [data-hide-cols~="unrealizedPct"] [data-col="unrealizedPct"],
+  [data-hide-cols~="todayChange"] [data-col="todayChange"] { display: none; }
+
+  /* Row-level highlight para tickers con movimiento del día sobre el umbral */
+  tr.alert-row > td:first-child {
+    box-shadow: inset 3px 0 0 var(--warning);
+  }
+  .alert-pill {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    vertical-align: middle;
+  }
+  .ticker-delta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .ticker-delta.pos { color: var(--success); }
+  .ticker-delta.neg { color: var(--danger); }
+
+  /* Mini-tarjeta "Destacados de hoy" */
+  .highlights {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-border);
+    border-left: 3px solid var(--warning);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .highlights.has-items { display: flex; }
+  .highlights .hl-label { font-weight: 700; color: var(--warning-strong); margin-right: 6px; cursor: help; }
+  .highlights .hl-info { font-weight: 400; opacity: 0.65; margin-left: 2px; font-size: 12px; }
+  .highlights .hl-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-weight: 600;
+  }
+  .highlights .hl-item.pos { color: var(--success); border-color: var(--success); }
+  .highlights .hl-item.neg { color: var(--danger); border-color: var(--danger); }
+
+  /* File:// banner colors via vars (so dark mode works) */
+  .file-banner {
+    display: none;
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-border);
+    border-left: 4px solid var(--warning);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .file-banner .fb-title { font-weight: 700; margin-bottom: 4px; color: var(--warning-strong); }
+  .file-banner .fb-foot { margin-top: 8px; color: var(--warning-strong); font-size: 12px; }
+  .file-banner code {
+    background: var(--warning-code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--warning-code-border);
+    color: var(--text);
+  }
+
+  /* ============ Share modal ============ */
+  .share-modal { max-width: 980px; width: 100%; }
+  .share-body { display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
+  .share-preview-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .share-preview-wrap {
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1 / 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  .share-preview-wrap[data-ratio="landscape"] { aspect-ratio: 1200 / 675; }
+  .share-preview-wrap[data-ratio="story"] { aspect-ratio: 1080 / 1920; max-height: 70vh; max-width: 270px; }
+  .share-controls-col { display: flex; flex-direction: column; gap: 4px; }
+  .share-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    margin-top: 4px;
+  }
+  .share-fields label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 400;
+    cursor: pointer;
+    color: var(--text);
+    margin: 0;
+  }
+  .share-fields label input { margin: 0; }
+
+  /* Hidden export area: full-size renderer for html2canvas */
+  #shareExportArea {
+    position: fixed;
+    left: -100000px;
+    top: 0;
+    pointer-events: none;
+    opacity: 1;       /* html2canvas requires visible elements */
+    z-index: -1;
+  }
+
+  /* Share card — both preview and export use these styles. Preview is scaled via CSS. */
+  .share-card {
+    box-sizing: border-box;
+    background: var(--card);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    width: 1080px;
+    height: 1080px;
+    padding: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .share-card[data-ratio="landscape"] { width: 1200px; height: 675px; padding: 60px 80px; }
+  .share-card[data-ratio="story"]     { width: 1080px; height: 1920px; padding: 120px 80px; }
+
+  /* Theme override scoped to the card so user can pick light/dark independently */
+  .share-card[data-theme="light"] {
+    --bg: #f5f7fb; --card: #ffffff; --border: #e4e9f2; --border-strong: #d1d8e3;
+    --text: #1a2332; --text-soft: #5b6778; --text-muted: #8a94a6;
+    --primary: #2563eb; --success: #16a34a; --danger: #dc2626;
+  }
+  .share-card[data-theme="dark"] {
+    --bg: #0f141c; --card: #1a212c; --border: #283040; --border-strong: #3a4356;
+    --text: #e8ecf3; --text-soft: #a0aabd; --text-muted: #6f7a8e;
+    --primary: #60a5fa; --success: #34d399; --danger: #f87171;
+  }
+  .share-card .sc-head { display: flex; align-items: center; gap: 24px; }
+  .share-card .sc-badge {
+    width: 96px; height: 96px;
+    border-radius: 20px;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 800; letter-spacing: -.02em;
+  }
+  .share-card .sc-ticker { font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .share-card .sc-name { font-size: 22px; color: var(--text-soft); margin-top: 8px; }
+  .share-card .sc-focal {
+    margin-top: 56px;
+    font-size: 140px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: 1;
+  }
+  .share-card .sc-focal .sc-arrow { font-size: 80px; vertical-align: middle; margin-right: 12px; }
+  .share-card .sc-focal-sub {
+    font-size: 28px;
+    color: var(--text-soft);
+    margin-top: 12px;
+    font-weight: 500;
+  }
+  .share-card .sc-details {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 48px;
+    padding-top: 40px;
+  }
+  .share-card .sc-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    font-size: 26px;
+  }
+  .share-card .sc-row .sc-label { color: var(--text-muted); font-weight: 500; }
+  .share-card .sc-row .sc-value { font-weight: 700; }
+  .share-card .sc-footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between;
+    color: var(--text-muted); font-size: 22px;
+  }
+  .share-card .pos { color: var(--success); }
+  .share-card .neg { color: var(--danger); }
+  .share-card .neu { color: var(--text-soft); }
+  .share-card[data-ratio="landscape"] .sc-focal { font-size: 110px; margin-top: 32px; }
+  .share-card[data-ratio="landscape"] .sc-details { grid-template-columns: 1fr 1fr 1fr; padding-top: 28px; gap: 12px 32px; }
+  .share-card[data-ratio="landscape"] .sc-footer { margin-top: 28px; padding-top: 16px; font-size: 20px; }
+  .share-card[data-ratio="story"] .sc-focal { font-size: 180px; margin-top: 100px; }
+  .share-card[data-ratio="story"] .sc-details { grid-template-columns: 1fr; gap: 20px; padding-top: 80px; }
+  .share-card[data-ratio="story"] .sc-row { font-size: 36px; padding-top: 24px; }
+
+  @media (max-width: 720px) {
+    .share-body { grid-template-columns: 1fr; }
+    .share-preview-wrap { max-width: 320px; }
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 12px;
+      /* Respeta el notch / barra de navegación en Android y iOS */
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .topbar h1 { font-size: 18px; }
+    .topbar .sub { font-size: 12px; }
+    .stat-value { font-size: 20px; }
+    .field-row { grid-template-columns: 1fr; }
+    th, td { padding: 8px 10px; font-size: 12px; }
+
+    /* Tamaños táctiles cómodos en móvil */
+    button, .btn { padding: 10px 14px; min-height: 40px; }
+    button.small { padding: 6px 10px; min-height: 32px; font-size: 12px; }
+
+    /* Iconos cuadrados más pequeños para no comer toda la fila */
+    .theme-toggle, .icon-btn { width: 40px; height: 40px; font-size: 18px; }
+
+    /* Cards más compactas */
+    .card { padding: 14px 16px; }
+    section.block { padding: 14px; }
+
+    /* Charts: bajar altura para que quepa con la tabla en una pantalla */
+    .chart-wrap { height: 240px; }
+
+    /* Summary: dos por fila como mínimo si caben */
+    .summary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+    /* Header: agrupa los toggles a la derecha */
+    .topbar { gap: 8px; }
+    .topbar .actions { gap: 6px; width: 100%; justify-content: flex-end; }
+    .topbar .actions button.primary { flex: 1; min-width: 0; }
+
+    /* Tabla con scroll horizontal claro */
+    .table-wrap {
+      margin: 0 -14px;            /* permite que el scroll vaya a borde de pantalla */
+      padding: 0 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Modales: ocupan casi toda la pantalla */
+    .modal-backdrop { padding: 8px; align-items: flex-end; }
+    .modal {
+      max-height: 92vh;
+      max-width: 100%;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .modal-head { padding: 14px 16px; }
+    .modal-body { padding: 16px; }
+    .modal-foot { padding: 12px 16px; flex-wrap: wrap; }
+    .modal-foot button { flex: 1; min-width: 120px; }
+
+    /* Share modal: stack y preview más pequeña en móvil */
+    .share-modal { max-width: 100%; }
+    .share-body { grid-template-columns: 1fr; gap: 16px; }
+    .share-preview-wrap { max-width: 260px; }
+    .share-preview-wrap[data-ratio="story"] { max-width: 180px; max-height: 60vh; }
+    .share-fields { grid-template-columns: 1fr; }
+
+    /* Toast no debe salirse de la pantalla */
+    .toast { left: 12px; right: 12px; bottom: 12px; }
+
+    /* Col-menu cae alineado a la derecha sin desbordar */
+    .col-menu { right: 0; left: auto; min-width: 180px; }
+  }
+
+  /* Pantallas muy estrechas (≤ 380px) — Android compacto */
+  @media (max-width: 380px) {
+    .topbar h1 { font-size: 16px; }
+    .stat-value { font-size: 18px; }
+    .summary { grid-template-columns: 1fr 1fr; }
+    .chart-wrap { height: 200px; }
+  }
+
+  /* Notch superior: empuja el contenido bajo la barra de estado en standalone */
+  @supports (padding-top: env(safe-area-inset-top)) {
+    body { padding-top: env(safe-area-inset-top); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <div>
+      <h1>Mi Portafolio</h1>
+      <div class="sub" id="lastUpdate">Cargando…</div>
+    </div>
+    <div class="actions">
+      <button onclick="refreshPrices({ forceRefresh: true })" class="primary" id="refreshBtn" title="Pide precios frescos al API (puede tardar varios minutos si tienes muchos tickers)">Actualizar precios</button>
+      <button onclick="openTxModal()">+ Transacción</button>
+      <button onclick="togglePrivacy()" class="theme-toggle privacy-toggle" id="privacyToggle" title="Ocultar montos sensibles" aria-label="Ocultar montos">
+        <span class="icon-eye-on">👁️</span><span class="icon-eye-off">🙈</span>
+      </button>
+      <button onclick="toggleTheme()" class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">
+        <span class="icon-moon">🌙</span><span class="icon-sun">☀️</span>
+      </button>
+      <button onclick="openMenu()" class="ghost">⋯</button>
+    </div>
+  </div>
+
+  <!-- File:// banner (solo visible cuando se abre el archivo localmente) -->
+  <div id="fileBanner" class="file-banner">
+    <div class="fb-title">Estás abriendo el archivo en modo file://</div>
+    <div>Los proxies CORS rechazan este modo, así que los precios en vivo no cargan. Para arreglarlo, cierra esta pestaña y haz <strong>doble click en <code>Iniciar Portafolio.bat</code></strong> que está en la misma carpeta. Eso abre el portafolio en <code>http://localhost:8765</code> y todo funciona.</div>
+    <div class="fb-foot">Mientras tanto, puedes ingresar precios manualmente: click en cualquier celda de "Precio actual".</div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary" id="summary">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- Highlights de hoy (aparece solo si hay movers sobre el umbral) -->
+  <div id="highlights" class="highlights"></div>
+
+  <!-- Positions -->
+  <section class="block">
+    <div class="section-head">
+      <h2>Posiciones</h2>
+      <div class="meta" style="display:flex;align-items:center;gap:10px;">
+        <span id="positionsMeta"></span>
+        <span class="col-menu-wrap">
+          <button class="small" onclick="toggleColMenu(event)">Columnas ▾</button>
+          <div class="col-menu" id="colMenu" onclick="event.stopPropagation()">
+            <div class="col-actions">
+              <button class="small" onclick="setAllCols(true)">Mostrar todas</button>
+              <button class="small" onclick="setAllCols(false)">Ocultar todas</button>
+            </div>
+            <div class="col-divider"></div>
+            <label class="col-item"><input type="checkbox" data-col-toggle="shares" onchange="toggleCol('shares', this.checked)"> Acciones</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="avgPrice" onchange="toggleCol('avgPrice', this.checked)"> Precio prom.</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="currentPrice" onchange="toggleCol('currentPrice', this.checked)"> Precio actual</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="costBasis" onchange="toggleCol('costBasis', this.checked)"> Costo total</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="marketValue" onchange="toggleCol('marketValue', this.checked)"> Valor mercado</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="unrealized" onchange="toggleCol('unrealized', this.checked)"> G/P no realizada</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="unrealizedPct" onchange="toggleCol('unrealizedPct', this.checked)"> %</label>
+            <label class="col-item"><input type="checkbox" data-col-toggle="todayChange" onchange="toggleCol('todayChange', this.checked)"> Cambio hoy</label>
+          </div>
+        </span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="positionsTable">
+        <thead>
+          <tr>
+            <th>Activo</th>
+            <th class="sortable" data-col="shares" data-sort="shares" onclick="sortPositionsBy('shares')">Acciones<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="avgPrice" data-sort="avgPrice" onclick="sortPositionsBy('avgPrice')">Precio prom.<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="currentPrice" data-sort="currentPrice" onclick="sortPositionsBy('currentPrice')">Precio actual<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="costBasis" data-sort="costBasis" onclick="sortPositionsBy('costBasis')">Costo total<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="marketValue" data-sort="marketValue" onclick="sortPositionsBy('marketValue')">Valor mercado<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="unrealized" data-sort="unrealized" onclick="sortPositionsBy('unrealized')">G/P no realizada<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="unrealizedPct" data-sort="unrealizedPct" onclick="sortPositionsBy('unrealizedPct')">%<span class="sort-ind">▾</span></th>
+            <th class="sortable" data-col="todayChange" data-sort="todayChange" onclick="sortPositionsBy('todayChange')" title="Variación vs cierre del día anterior">Cambio hoy<span class="sort-ind">▾</span></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Performance vs S&P 500 -->
+  <section class="block">
+    <div class="section-head">
+      <h2>Rendimiento YTD vs S&amp;P 500</h2>
+      <div class="meta" id="benchmarkMeta">Comparación normalizada al inicio del año</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="benchmarkChart"></canvas>
+    </div>
+  </section>
+
+  <!-- Transactions -->
+  <section class="block">
+    <div class="section-head">
+      <h2>Transacciones <span class="meta" id="txCount" style="font-weight:400; margin-left:6px;"></span></h2>
+      <div class="meta" style="display:flex; gap:8px; align-items:center;">
+        <button class="small" onclick="exportData()">Exportar JSON</button>
+        <button class="small" onclick="document.getElementById('importInput').click()">Importar JSON</button>
+        <input type="file" id="importInput" accept="application/json" style="display:none" onchange="importDataFile(this)">
+        <button class="small" id="txCollapseBtn" onclick="toggleTxCollapse()" aria-expanded="false">▾ Mostrar</button>
+      </div>
+    </div>
+    <div id="txCollapse" hidden>
+      <div class="tabs-wrap" id="txTabsWrap"><div class="tabs" id="txTabs"></div></div>
+      <div class="table-wrap">
+        <table id="transactionsTable">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Activo</th>
+              <th>Tipo</th>
+              <th>Acciones</th>
+              <th>Precio</th>
+              <th>Total USD</th>
+              <th>Notas</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="status-bar" id="statusBar"></div>
+
+</div>
+
+<!-- Transaction modal -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="txModalTitle">Nueva transacción</h3>
+      <button class="ghost" onclick="closeTxModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="txId">
+      <div class="field-row">
+        <div class="field">
+          <label for="txType">Tipo</label>
+          <select id="txType" onchange="onTxTypeChange()">
+            <option value="buy">Compra</option>
+            <option value="sell">Venta</option>
+            <option value="dividend">Dividendo (efectivo)</option>
+            <option value="drip">Dividendo reinvertido (DRIP)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="txDate">Fecha</label>
+          <input type="date" id="txDate">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="txTicker">Ticker</label>
+          <input type="text" id="txTicker" placeholder="GOOGL, VOO, AAPL…" oninput="this.value=this.value.toUpperCase()">
+          <div class="help">Ticker en NASDAQ/NYSE (ej. GOOGL, VOO, SCHD).</div>
+        </div>
+        <div class="field">
+          <label for="txName">Nombre <span class="help" style="display:inline">(opcional)</span></label>
+          <input type="text" id="txName" placeholder="Alphabet Inc.">
+        </div>
+      </div>
+      <div class="field-row" id="sharesPriceRow">
+        <div class="field">
+          <label for="txShares">Acciones</label>
+          <input type="number" step="any" id="txShares" oninput="onTxFieldInput('shares')">
+        </div>
+        <div class="field">
+          <label for="txPrice">Precio por acción (USD)</label>
+          <input type="number" step="any" id="txPrice" oninput="onTxFieldInput('price')">
+        </div>
+      </div>
+      <div class="field">
+        <label for="txAmount">Monto total USD</label>
+        <input type="number" step="any" id="txAmount" oninput="onTxFieldInput('amount')">
+        <div class="help" id="amountHelp">Se calcula automáticamente al ingresar acciones × precio.</div>
+      </div>
+      <div class="field">
+        <label for="txNotes">Notas <span class="help" style="display:inline">(opcional)</span></label>
+        <input type="text" id="txNotes" placeholder="Ej: aporte mensual">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeTxModal()">Cancelar</button>
+      <button class="danger" id="txDeleteBtn" style="display:none" onclick="deleteCurrentTx()">Eliminar</button>
+      <button class="primary" onclick="saveTx()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu modal -->
+<div class="modal-backdrop" id="menuModal">
+  <div class="modal" style="max-width: 420px;">
+    <div class="modal-head">
+      <h3>Configuración y datos</h3>
+      <button class="ghost" onclick="closeMenu()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>API key de Twelve Data <span class="chip" style="font-size:9px;padding:1px 6px">RECOMENDADO</span></label>
+        <input type="text" id="cfgApiKey" placeholder="ej: abcd1234efgh5678..." autocomplete="off" spellcheck="false">
+        <div class="help">
+          Sin API key, los precios se obtienen vía Stooq + proxies CORS (a veces falla).<br>
+          Con API key (gratis, 800 calls/día), los precios se piden directo a Twelve Data — más rápido y confiable.<br>
+          <strong>Cómo obtenerla:</strong> entra a <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com/register</a> → registro con email → copia tu API key del dashboard → pégala aquí.
+        </div>
+      </div>
+      <div class="field">
+        <label>Tipo de cambio USD → CLP</label>
+        <input type="number" step="any" id="cfgUsdClp" placeholder="Actualizado automáticamente">
+        <div class="help">Se obtiene de mindicador.cl. Puedes sobreescribirlo manualmente.</div>
+      </div>
+      <div class="field">
+        <label for="cfgAlertThreshold">Umbral de alerta diaria (%)</label>
+        <input type="number" step="0.1" min="0.5" max="50" id="cfgAlertThreshold" placeholder="5">
+        <div class="help">Si el movimiento del día de una posición supera este porcentaje, se resalta con ⚠ y aparece en "Destacados hoy". Por defecto: 5%.</div>
+      </div>
+      <div class="field">
+        <label for="cfgTheme">Tema</label>
+        <select id="cfgTheme">
+          <option value="light">Claro</option>
+          <option value="dark">Oscuro</option>
+          <option value="system">Seguir sistema</option>
+        </select>
+        <div class="help">También puedes alternar con el botón 🌙 / ☀️ en la barra superior.</div>
+      </div>
+      <div class="field">
+        <label>Caché de precios</label>
+        <button onclick="forceRefreshPrices()">Forzar actualización (ignora caché)</button>
+        <div class="help">Los precios y series se cachean 6 horas para no quemar créditos de Twelve Data. Usa este botón solo si necesitas datos en tiempo real ahora.</div>
+      </div>
+      <div class="field">
+        <label>Cargar datos de ejemplo</label>
+        <button onclick="loadSample()">Cargar ejemplo GOOGL</button>
+        <div class="help">Carga las transacciones de GOOGL de tu screenshot como punto de partida.</div>
+      </div>
+      <div class="field">
+        <label>Limpiar todos los datos</label>
+        <button class="danger" onclick="resetAll()">Borrar todo</button>
+        <div class="help">Elimina todas las transacciones guardadas. Esta acción no se puede deshacer.</div>
+      </div>
+      <div class="help">Los datos se guardan localmente en tu navegador (localStorage). Recuerda exportar un respaldo periódicamente.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="primary" onclick="saveSettings()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share modal -->
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal share-modal">
+    <div class="modal-head">
+      <h3 id="shareModalTitle">Compartir posición</h3>
+      <button class="ghost" onclick="closeShareModal()">✕</button>
+    </div>
+    <div class="modal-body share-body">
+      <div class="share-preview-col">
+        <div class="share-preview-wrap" id="sharePreviewWrap">
+          <div class="share-card" id="sharePreviewCard"></div>
+        </div>
+        <div class="help" id="sharePreviewHint" style="margin-top:8px;text-align:center;">Previsualización (resolución final 1080×1080)</div>
+      </div>
+      <div class="share-controls-col">
+        <div class="field">
+          <label>Campos a incluir</label>
+          <div class="share-fields" id="shareFields"></div>
+        </div>
+        <div class="field">
+          <label for="shareRatio">Formato</label>
+          <select id="shareRatio" onchange="setShareRatio(this.value)">
+            <option value="square">Cuadrado · 1080×1080 (Instagram, X)</option>
+            <option value="landscape">Horizontal · 1200×675 (X, LinkedIn)</option>
+            <option value="story">Vertical · 1080×1920 (Stories, Reels)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shareTheme">Tema</label>
+          <select id="shareTheme" onchange="setShareTheme(this.value)">
+            <option value="auto">Seguir tema actual</option>
+            <option value="light">Claro</option>
+            <option value="dark">Oscuro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shareWatermark">Pie de firma</label>
+          <input type="text" id="shareWatermark" maxlength="60" placeholder="Mi portafolio" oninput="setShareWatermark(this.value)">
+          <div class="help">Texto al pie de la tarjeta. Déjalo vacío para ocultarlo. La fecha se agrega automáticamente.</div>
+        </div>
+        <div class="help" id="sharePrivacyNote" style="display:none;">
+          🙈 Modo privacidad está activo: los montos saldrán como ••••. Desactívalo si quieres mostrar las cifras.
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeShareModal()">Cancelar</button>
+      <button onclick="copyShareCard()" id="shareCopyBtn">📋 Copiar al portapapeles</button>
+      <button class="primary" onclick="downloadShareCard()" id="shareDownloadBtn">⬇ Descargar PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Render area for html2canvas — siempre full-size, fuera de pantalla -->
+<div id="shareExportArea" aria-hidden="true">
+  <div class="share-card" id="shareExportCard"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========================================================================
+   PORTAFOLIO DE INVERSIONES — single-file app
+   Datos en localStorage. Precios via Stooq (proxy CORS). USD/CLP via mindicador.cl.
+   ======================================================================== */
+
+const STORAGE_KEY = 'portafolio_v1';
+const THEME_KEY = 'portafolio_theme'; // 'light' | 'dark' | 'system'
+const BENCHMARK_TICKER = 'SPY';     // SPDR S&P 500 ETF — replica el S&P 500 con tracking error mínimo
+const BENCHMARK_LABEL  = 'S&P 500 (SPY)';
+
+let state = {
+  transactions: [],
+  prices: {},          // { ticker: { price, prevClose, ytdStart, asOf } }
+  manualPrices: {},    // { ticker: priceOverride } -> takes precedence
+  fxUsdClp: null,
+  manualFx: null,
+  apiKey: '',          // Twelve Data API key (opcional pero recomendado)
+  expanded: {},        // ticker -> bool
+  filterTicker: 'all',
+  sortPositions: { key: null, dir: 'desc' }, // key: shares|avgPrice|currentPrice|costBasis|marketValue|unrealized|unrealizedPct, dir: asc|desc|null
+  hiddenCols: [],     // columnas ocultas en la tabla Posiciones (por defecto todas visibles)
+  privacyMode: false, // si true, oculta montos sensibles ($USD/$CLP/acciones) — para compartir capturas
+  txCollapsed: true,  // tabla Transacciones colapsada por defecto (es larga)
+  share: {
+    // Campos visibles en la tarjeta para compartir. Por defecto los más útiles.
+    fields: ['shares','avgPrice','currentPrice','unrealized','unrealizedPct'],
+    ratio: 'square',   // 'square' (1080x1080) | 'landscape' (1200x675) | 'story' (1080x1920)
+    theme: 'auto',     // 'auto' (sigue el tema del portafolio) | 'light' | 'dark'
+    watermark: 'Mi portafolio'
+  },
+  shareTicker: null,   // ticker activo en el modal de compartir
+  priceHistory: {},    // { ticker: [{date, price}, ...] } — snapshots por día, último 30
+  alertThreshold: 5,   // % | activa el resaltado de movimientos diarios mayores a este valor
+  history: { dates: [], portfolio: [], benchmark: [] },
+  seriesCache: {},     // { ticker: [{date, close}] }
+  diagnostic: ''       // last diagnostic output
+};
+
+// Cuando state.privacyMode está activo, los montos sensibles se reemplazan por '••••'
+// (USD, CLP, USD con signo, y cantidad de acciones). Los porcentajes y fechas siempre se ven.
+const MASK = '<span class="private-val">••••</span>';
+const MASK_SHARES = '<span class="private-val">•••</span>';
+const fmt = {
+  usd: n => state.privacyMode ? MASK : '$' + (Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+  usdSign: n => state.privacyMode ? MASK : (n >= 0 ? '+' : '−') + '$' + Math.abs(Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+  clp: n => state.privacyMode ? MASK : '$' + Math.round(Number(n) || 0).toLocaleString('es-CL'),
+  pct: n => ((Number(n) || 0) >= 0 ? '+' : '') + (Number(n) || 0).toFixed(2) + '%',
+  shares: n => state.privacyMode ? MASK_SHARES : (Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 6}),
+  date: s => {
+    const d = new Date(s + 'T00:00:00');
+    return d.toLocaleDateString('es-CL', {day: '2-digit', month: '2-digit', year: 'numeric'});
+  }
+};
+
+// ---------- Storage ----------
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.transactions = parsed.transactions || [];
+      state.manualFx = parsed.manualFx ?? null;
+      state.manualPrices = parsed.manualPrices || {};
+      state.apiKey = parsed.apiKey || '';
+      state.hiddenCols = Array.isArray(parsed.hiddenCols) ? parsed.hiddenCols : [];
+      state.privacyMode = !!parsed.privacyMode;
+      // Si nunca se ha guardado preferencia, queda colapsada (true). Si ya se guardó, respetamos.
+      state.txCollapsed = (typeof parsed.txCollapsed === 'boolean') ? parsed.txCollapsed : true;
+      if (parsed.share && typeof parsed.share === 'object') {
+        state.share = Object.assign({}, state.share, parsed.share);
+        if (!Array.isArray(state.share.fields)) state.share.fields = ['shares','avgPrice','currentPrice','unrealized','unrealizedPct'];
+      }
+      if (parsed.priceHistory && typeof parsed.priceHistory === 'object') state.priceHistory = parsed.priceHistory;
+      if (typeof parsed.alertThreshold === 'number' && parsed.alertThreshold > 0) state.alertThreshold = parsed.alertThreshold;
+    }
+  } catch (e) { console.error('load', e); }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    transactions: state.transactions,
+    manualFx: state.manualFx,
+    manualPrices: state.manualPrices,
+    apiKey: state.apiKey,
+    hiddenCols: state.hiddenCols,
+    privacyMode: state.privacyMode,
+    txCollapsed: state.txCollapsed,
+    share: state.share,
+    priceHistory: state.priceHistory,
+    alertThreshold: state.alertThreshold,
+    version: 7
+  }));
+}
+
+// ---------- Cambios en el tiempo (snapshots diarios) ----------
+function todayDateStr() { return new Date().toISOString().slice(0, 10); }
+
+function saveSnapshotForToday(ticker, price) {
+  if (!price || !ticker) return;
+  if (!state.priceHistory[ticker]) state.priceHistory[ticker] = [];
+  const arr = state.priceHistory[ticker];
+  const today = todayDateStr();
+  const last = arr[arr.length - 1];
+  if (last && last.date === today) {
+    last.price = price; // actualiza intradía
+  } else {
+    arr.push({ date: today, price });
+  }
+  // Mantenemos solo los últimos 30 días por ticker (limita uso de localStorage)
+  if (arr.length > 30) arr.splice(0, arr.length - 30);
+}
+
+// Cambio del día (vs cierre del día anterior según el API). No requiere snapshot local.
+function todayChangePct(ticker) {
+  const p = state.prices[ticker];
+  if (!p || !p.prevClose || !p.price) return null;
+  return ((p.price - p.prevClose) / p.prevClose) * 100;
+}
+
+// Cambio desde la última visita (último snapshot que NO sea de hoy).
+function sinceLastVisitPct(ticker) {
+  const p = state.prices[ticker];
+  if (!p || !p.price) return null;
+  const arr = state.priceHistory[ticker] || [];
+  const today = todayDateStr();
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (arr[i].date !== today && arr[i].price) {
+      return {
+        pct: ((p.price - arr[i].price) / arr[i].price) * 100,
+        fromDate: arr[i].date,
+        fromPrice: arr[i].price
+      };
+    }
+  }
+  return null;
+}
+
+// Formatea una fecha en pasado de manera amigable: "ayer", "hace 3 días", "hace 2 semanas", o DD-MM.
+function fmtRelativeDate(isoDate) {
+  if (!isoDate) return '';
+  const d = new Date(isoDate + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diffMs = today - d;
+  const days = Math.round(diffMs / 86400000);
+  if (days === 0) return 'hoy';
+  if (days === 1) return 'ayer';
+  if (days < 7) return `hace ${days} días`;
+  if (days < 14) return 'hace 1 semana';
+  if (days < 30) return `hace ${Math.round(days/7)} semanas`;
+  return d.toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit'});
+}
+
+function isAlertTicker(ticker) {
+  const pct = todayChangePct(ticker);
+  return pct != null && Math.abs(pct) >= (state.alertThreshold || 5);
+}
+
+// ---------- Privacy mode (oculta montos sensibles) ----------
+function togglePrivacy() {
+  state.privacyMode = !state.privacyMode;
+  applyPrivacyMode();
+  save();
+  renderAll();
+  toast(state.privacyMode ? 'Montos ocultos' : 'Montos visibles');
+}
+function applyPrivacyMode() {
+  document.body.classList.toggle('private', !!state.privacyMode);
+  const btn = document.getElementById('privacyToggle');
+  if (btn) btn.title = state.privacyMode ? 'Mostrar montos' : 'Ocultar montos sensibles';
+}
+
+// ---------- Transactions collapse ----------
+function toggleTxCollapse() {
+  state.txCollapsed = !state.txCollapsed;
+  applyTxCollapse();
+  save();
+  // Cuando se expande, refresca tabs y filas (por si cambiaron mientras estaba oculto)
+  if (!state.txCollapsed) {
+    renderTxTabs();
+    renderTransactions();
+  }
+}
+function applyTxCollapse() {
+  const wrap = document.getElementById('txCollapse');
+  const btn = document.getElementById('txCollapseBtn');
+  if (!wrap || !btn) return;
+  if (state.txCollapsed) {
+    wrap.setAttribute('hidden', '');
+    btn.textContent = '▾ Mostrar';
+    btn.setAttribute('aria-expanded', 'false');
+  } else {
+    wrap.removeAttribute('hidden');
+    btn.textContent = '▴ Ocultar';
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+function updateTxCount() {
+  const el = document.getElementById('txCount');
+  if (!el) return;
+  const n = state.transactions.length;
+  el.textContent = n ? `(${n} ${n === 1 ? 'transacción' : 'transacciones'})` : '';
+}
+
+// ---------- Column visibility (Posiciones) ----------
+const POSITION_COLS = ['shares','avgPrice','currentPrice','costBasis','marketValue','unrealized','unrealizedPct'];
+function applyHiddenCols() {
+  const table = document.getElementById('positionsTable');
+  if (!table) return;
+  table.setAttribute('data-hide-cols', (state.hiddenCols || []).join(' '));
+  // sincroniza checkboxes del menú (visible = checked)
+  document.querySelectorAll('#colMenu input[data-col-toggle]').forEach(cb => {
+    const key = cb.getAttribute('data-col-toggle');
+    cb.checked = !state.hiddenCols.includes(key);
+  });
+}
+function toggleCol(key, visible) {
+  const set = new Set(state.hiddenCols);
+  if (visible) set.delete(key); else set.add(key);
+  state.hiddenCols = Array.from(set);
+  applyHiddenCols();
+  save();
+}
+function setAllCols(visible) {
+  state.hiddenCols = visible ? [] : POSITION_COLS.slice();
+  applyHiddenCols();
+  save();
+}
+function toggleColMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById('colMenu');
+  if (!m) return;
+  m.classList.toggle('open');
+}
+// Cierra el menú al hacer click fuera
+document.addEventListener('click', (ev) => {
+  const m = document.getElementById('colMenu');
+  if (!m || !m.classList.contains('open')) return;
+  if (!ev.target.closest('.col-menu-wrap')) m.classList.remove('open');
+});
+
+// ---------- Share (exportar tarjeta para redes) ----------
+const SHARE_FIELDS_DEF = [
+  { key: 'shares',         label: 'Acciones' },
+  { key: 'avgPrice',       label: 'Precio promedio' },
+  { key: 'currentPrice',   label: 'Precio actual' },
+  { key: 'costBasis',      label: 'Costo total' },
+  { key: 'marketValue',    label: 'Valor mercado' },
+  { key: 'unrealized',     label: 'G/P no realizada' },
+  { key: 'unrealizedPct',  label: 'Rendimiento %' },
+  { key: 'dividends',      label: 'Dividendos' },
+  { key: 'realizedGain',   label: 'G/P realizada' }
+];
+const SHARE_DIMS = {
+  square:    { w: 1080, h: 1080 },
+  landscape: { w: 1200, h: 675  },
+  story:     { w: 1080, h: 1920 }
+};
+let _html2canvasLoading = null;
+function loadHtml2Canvas() {
+  if (window.html2canvas) return Promise.resolve();
+  if (_html2canvasLoading) return _html2canvasLoading;
+  _html2canvasLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('No se pudo cargar html2canvas (¿sin internet?)'));
+    document.head.appendChild(s);
+  });
+  return _html2canvasLoading;
+}
+
+function openShareModal(ticker) {
+  state.shareTicker = ticker;
+  // Construye los checkboxes de campos
+  const fieldsEl = document.getElementById('shareFields');
+  fieldsEl.innerHTML = SHARE_FIELDS_DEF.map(f => `
+    <label>
+      <input type="checkbox" value="${f.key}" ${state.share.fields.includes(f.key) ? 'checked' : ''} onchange="toggleShareField('${f.key}', this.checked)">
+      ${f.label}
+    </label>
+  `).join('');
+  document.getElementById('shareRatio').value = state.share.ratio;
+  document.getElementById('shareTheme').value = state.share.theme;
+  document.getElementById('shareWatermark').value = state.share.watermark || '';
+  // Sincroniza el hint con el ratio actual antes de renderizar
+  const dimsInit = SHARE_DIMS[state.share.ratio] || SHARE_DIMS.square;
+  document.getElementById('sharePreviewHint').textContent = `Previsualización (resolución final ${dimsInit.w}×${dimsInit.h})`;
+  document.getElementById('sharePrivacyNote').style.display = state.privacyMode ? 'block' : 'none';
+  document.getElementById('shareModalTitle').textContent = `Compartir ${ticker}`;
+  document.getElementById('shareModal').classList.add('open');
+  renderShareCard();
+  // Lazy load la librería en paralelo (no bloqueamos abrir el modal)
+  loadHtml2Canvas().catch(e => console.warn(e));
+}
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('open');
+  state.shareTicker = null;
+}
+function toggleShareField(key, on) {
+  const set = new Set(state.share.fields);
+  if (on) set.add(key); else set.delete(key);
+  state.share.fields = SHARE_FIELDS_DEF.map(f => f.key).filter(k => set.has(k));
+  save();
+  renderShareCard();
+}
+function setShareRatio(r) {
+  state.share.ratio = r;
+  save();
+  // Actualiza el hint de resolución y el aspect-ratio del preview wrap
+  const dims = SHARE_DIMS[r] || SHARE_DIMS.square;
+  document.getElementById('sharePreviewHint').textContent = `Previsualización (resolución final ${dims.w}×${dims.h})`;
+  document.getElementById('sharePreviewWrap').setAttribute('data-ratio', r);
+  renderShareCard();
+}
+function setShareTheme(t) {
+  state.share.theme = t;
+  save();
+  renderShareCard();
+}
+function setShareWatermark(v) {
+  state.share.watermark = (v || '').slice(0, 60);
+  save();
+  renderShareCard();
+}
+
+function resolveShareTheme() {
+  if (state.share.theme === 'light' || state.share.theme === 'dark') return state.share.theme;
+  // 'auto' → usa el tema actual de la página
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+function buildShareCardHTML(ticker, opts) {
+  const ratio = state.share.ratio;
+  const dims = SHARE_DIMS[ratio] || SHARE_DIMS.square;
+  const theme = resolveShareTheme();
+  const { positions } = computePortfolio();
+  const p = positions.find(x => x.ticker === ticker);
+  if (!p) return '';
+  const initials = p.ticker.slice(0,3);
+  const pct = p.unrealizedPct;
+  const pctClass = pct > 0 ? 'pos' : pct < 0 ? 'neg' : 'neu';
+  const arrow = pct > 0 ? '▲' : pct < 0 ? '▼' : '·';
+  const sign = pct >= 0 ? '+' : '−';
+
+  // Detalles según campos seleccionados (en el orden canónico)
+  const valueByKey = {
+    shares:        fmt.shares(p.shares),
+    avgPrice:      fmt.usd(p.avgPrice),
+    currentPrice:  p.hasPrice ? fmt.usd(p.currentPrice) : '—',
+    costBasis:     fmt.usd(p.costBasis),
+    marketValue:   p.hasPrice ? fmt.usd(p.marketValue) : '—',
+    unrealized:    p.hasPrice ? fmt.usdSign(p.unrealized) : '—',
+    unrealizedPct: p.hasPrice ? `${arrow} ${sign}${Math.abs(pct).toFixed(2)}%` : '—',
+    dividends:     fmt.usd(p.dividends),
+    realizedGain:  fmt.usdSign(p.realizedGain)
+  };
+  const colorByKey = {
+    unrealized:    p.hasPrice ? pctClass : 'neu',
+    unrealizedPct: p.hasPrice ? pctClass : 'neu',
+    realizedGain:  p.realizedGain >= 0 ? 'pos' : 'neg'
+  };
+  const fields = SHARE_FIELDS_DEF.filter(f => state.share.fields.includes(f.key));
+  // El "focal" siempre es el rendimiento %, así que si está marcado lo sacamos de los detalles
+  const detailFields = fields.filter(f => f.key !== 'unrealizedPct');
+  const showFocal = fields.some(f => f.key === 'unrealizedPct') && p.hasPrice;
+
+  const detailsHtml = detailFields.length ? `
+    <div class="sc-details">
+      ${detailFields.map(f => `
+        <div class="sc-row">
+          <span class="sc-label">${f.label}</span>
+          <span class="sc-value ${colorByKey[f.key] || ''}">${valueByKey[f.key]}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  const focalHtml = showFocal ? `
+    <div class="sc-focal ${pctClass}">
+      <span class="sc-arrow">${arrow}</span>${sign}${Math.abs(pct).toFixed(2)}%
+    </div>
+    <div class="sc-focal-sub">Rendimiento no realizado</div>
+  ` : '';
+
+  const today = new Date().toLocaleDateString('es-CL', {day:'2-digit', month:'short', year:'numeric'});
+  const wm = (state.share.watermark || '').trim();
+  const footerHtml = (wm || true) ? `
+    <div class="sc-footer">
+      <span>${wm ? escapeHtml(wm) : ''}</span>
+      <span>${today}</span>
+    </div>
+  ` : '';
+
+  return `
+    <div class="sc-head">
+      <div class="sc-badge">${initials}</div>
+      <div>
+        <div class="sc-ticker">${p.ticker}</div>
+        ${p.name ? `<div class="sc-name">${escapeHtml(p.name)}</div>` : ''}
+      </div>
+    </div>
+    ${focalHtml}
+    ${detailsHtml}
+    ${footerHtml}
+  `;
+}
+
+function renderShareCard() {
+  if (!state.shareTicker) return;
+  const ratio = state.share.ratio;
+  const theme = resolveShareTheme();
+  const html = buildShareCardHTML(state.shareTicker);
+
+  // Preview (escalado dentro del modal mediante transform)
+  const previewCard = document.getElementById('sharePreviewCard');
+  const previewWrap = document.getElementById('sharePreviewWrap');
+  previewWrap.setAttribute('data-ratio', ratio);
+  previewCard.setAttribute('data-ratio', ratio);
+  previewCard.setAttribute('data-theme', theme);
+  previewCard.innerHTML = html;
+  // Calcula factor de escala según ancho real del wrap
+  const dims = SHARE_DIMS[ratio] || SHARE_DIMS.square;
+  const wrapRect = previewWrap.getBoundingClientRect();
+  const scale = wrapRect.width / dims.w;
+  previewCard.style.transformOrigin = 'top left';
+  previewCard.style.transform = `scale(${scale})`;
+  // El card flota dentro del wrap; lo posicionamos en 0,0
+  previewCard.style.position = 'absolute';
+  previewCard.style.top = '0';
+  previewCard.style.left = '0';
+
+  // Export (full-size, fuera de pantalla)
+  const exportCard = document.getElementById('shareExportCard');
+  exportCard.setAttribute('data-ratio', ratio);
+  exportCard.setAttribute('data-theme', theme);
+  exportCard.innerHTML = html;
+  exportCard.style.transform = '';  // siempre 1:1
+}
+
+async function getShareBlob() {
+  await loadHtml2Canvas();
+  const card = document.getElementById('shareExportCard');
+  const ratio = state.share.ratio;
+  const dims = SHARE_DIMS[ratio] || SHARE_DIMS.square;
+  const theme = resolveShareTheme();
+  // html2canvas necesita un color de fondo explícito si la card es semitransparente.
+  const bgColor = theme === 'dark' ? '#0f141c' : '#f5f7fb';
+  const canvas = await window.html2canvas(card, {
+    width: dims.w,
+    height: dims.h,
+    scale: 1,
+    backgroundColor: bgColor,
+    useCORS: true,
+    logging: false
+  });
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(b => b ? resolve(b) : reject(new Error('No se pudo generar PNG')), 'image/png');
+  });
+}
+
+async function downloadShareCard() {
+  const btn = document.getElementById('shareDownloadBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Generando…'; btn.disabled = true;
+  try {
+    const blob = await getShareBlob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `portafolio-${state.shareTicker}-${new Date().toISOString().slice(0,10)}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('PNG descargado');
+  } catch (e) {
+    console.error(e);
+    toast('Error: ' + e.message);
+  } finally {
+    btn.textContent = original; btn.disabled = false;
+  }
+}
+
+async function copyShareCard() {
+  const btn = document.getElementById('shareCopyBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Generando…'; btn.disabled = true;
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) {
+      throw new Error('Copiar imágenes requiere abrir el portafolio con localhost (no file://) y un navegador moderno');
+    }
+    const blob = await getShareBlob();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('Imagen copiada al portapapeles');
+  } catch (e) {
+    console.error(e);
+    toast('Error: ' + (e.message || 'no se pudo copiar'));
+  } finally {
+    btn.textContent = original; btn.disabled = false;
+  }
+}
+
+// Re-calcula el factor de escala del preview al redimensionar ventana
+window.addEventListener('resize', () => {
+  if (state.shareTicker) renderShareCard();
+});
+
+// ---------- Theme (modo oscuro) ----------
+function getThemePref() {
+  // 'light' | 'dark' | 'system' — por defecto 'system'
+  return localStorage.getItem(THEME_KEY) || 'system';
+}
+function resolveTheme(pref) {
+  if (pref === 'dark') return 'dark';
+  if (pref === 'light') return 'light';
+  // 'system' → consulta preferencia del SO
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyTheme(pref) {
+  const resolved = resolveTheme(pref);
+  document.documentElement.setAttribute('data-theme', resolved);
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.title = resolved === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+  // Re-renderiza el gráfico para que tome los colores del tema actual
+  if (typeof renderBenchmarkChart === 'function') {
+    try { renderBenchmarkChart(); } catch (e) { /* aún no inicializado */ }
+  }
+}
+function setTheme(pref) {
+  localStorage.setItem(THEME_KEY, pref);
+  applyTheme(pref);
+}
+function toggleTheme() {
+  // Resuelve el tema actual y alterna explícitamente a light/dark (ignora 'system' al togglear)
+  const current = resolveTheme(getThemePref());
+  setTheme(current === 'dark' ? 'light' : 'dark');
+}
+// Aplica el tema lo más temprano posible para evitar parpadeo
+applyTheme(getThemePref());
+// Si el usuario está en modo 'system', escucha cambios del SO
+if (window.matchMedia) {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const listener = () => { if (getThemePref() === 'system') applyTheme('system'); };
+  if (mq.addEventListener) mq.addEventListener('change', listener);
+  else if (mq.addListener) mq.addListener(listener);
+}
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// ---------- Toast ----------
+let toastTimer;
+function toast(msg, ms = 2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ---------- Transaction modal ----------
+function openTxModal(id) {
+  document.getElementById('txModal').classList.add('open');
+  if (id) {
+    const tx = state.transactions.find(t => t.id === id);
+    if (!tx) return;
+    document.getElementById('txModalTitle').textContent = 'Editar transacción';
+    document.getElementById('txId').value = tx.id;
+    document.getElementById('txType').value = tx.type;
+    document.getElementById('txDate').value = tx.date;
+    document.getElementById('txTicker').value = tx.ticker;
+    document.getElementById('txName').value = tx.name || '';
+    document.getElementById('txShares').value = tx.shares ?? '';
+    document.getElementById('txPrice').value = tx.price ?? '';
+    document.getElementById('txAmount').value = tx.amount ?? '';
+    document.getElementById('txNotes').value = tx.notes || '';
+    document.getElementById('txDeleteBtn').style.display = 'inline-block';
+  } else {
+    document.getElementById('txModalTitle').textContent = 'Nueva transacción';
+    document.getElementById('txId').value = '';
+    document.getElementById('txType').value = 'buy';
+    document.getElementById('txDate').value = new Date().toISOString().slice(0,10);
+    document.getElementById('txTicker').value = '';
+    document.getElementById('txName').value = '';
+    document.getElementById('txShares').value = '';
+    document.getElementById('txPrice').value = '';
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txNotes').value = '';
+    document.getElementById('txDeleteBtn').style.display = 'none';
+  }
+  onTxTypeChange();
+}
+function closeTxModal() { document.getElementById('txModal').classList.remove('open'); }
+
+function onTxTypeChange() {
+  const type = document.getElementById('txType').value;
+  const sharesPriceRow = document.getElementById('sharesPriceRow');
+  const help = document.getElementById('amountHelp');
+  if (type === 'dividend') {
+    sharesPriceRow.style.display = 'none';
+    help.textContent = 'Monto USD del dividendo recibido en efectivo.';
+  } else {
+    sharesPriceRow.style.display = 'grid';
+    help.textContent = 'Se calcula automáticamente al ingresar acciones × precio.';
+  }
+}
+
+// Auto-cálculo del trío (Acciones, Precio, Monto total).
+// Regla: el campo que el usuario acaba de editar manda. De los otros dos, si hay
+// uno con valor, derivamos el tercero. Funciona con cualquier orden de tipeo.
+// Se dispara con cada tecla (oninput), así que recalculamos siempre — NO condicionamos
+// a que el campo "destino" esté vacío (eso causaba que el primer dígito quedara fijo).
+function onTxFieldInput(edited) {
+  const sEl = document.getElementById('txShares');
+  const pEl = document.getElementById('txPrice');
+  const aEl = document.getElementById('txAmount');
+  const s = parseFloat(sEl.value);
+  const p = parseFloat(pEl.value);
+  const a = parseFloat(aEl.value);
+  if (edited === 'shares') {
+    // Editó acciones → si hay precio, recalcula monto; si no, intenta con monto → precio.
+    if (!isNaN(s) && !isNaN(p)) {
+      aEl.value = (s * p).toFixed(2);
+    } else if (!isNaN(s) && s !== 0 && !isNaN(a)) {
+      pEl.value = (a / s).toFixed(4);
+    }
+  } else if (edited === 'price') {
+    // Editó precio → si hay acciones, recalcula monto; si no, intenta con monto → acciones.
+    if (!isNaN(p) && !isNaN(s)) {
+      aEl.value = (s * p).toFixed(2);
+    } else if (!isNaN(p) && p !== 0 && !isNaN(a)) {
+      sEl.value = (a / p).toFixed(6);
+    }
+  } else if (edited === 'amount') {
+    // Editó monto → si hay precio, recalcula acciones (flujo típico). Si no, con acciones → precio.
+    if (!isNaN(a) && !isNaN(p) && p !== 0) {
+      sEl.value = (a / p).toFixed(6);
+    } else if (!isNaN(a) && !isNaN(s) && s !== 0) {
+      pEl.value = (a / s).toFixed(4);
+    }
+  }
+}
+// Wrappers para compatibilidad si quedan referencias en otras partes del HTML.
+function syncTxAmount() { onTxFieldInput('shares'); }
+function syncTxFromAmount() { onTxFieldInput('amount'); }
+
+function saveTx() {
+  const id = document.getElementById('txId').value || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2,7));
+  const type = document.getElementById('txType').value;
+  const date = document.getElementById('txDate').value;
+  const ticker = document.getElementById('txTicker').value.trim().toUpperCase();
+  const name = document.getElementById('txName').value.trim();
+  let shares = parseFloat(document.getElementById('txShares').value);
+  let price = parseFloat(document.getElementById('txPrice').value);
+  let amount = parseFloat(document.getElementById('txAmount').value);
+  const notes = document.getElementById('txNotes').value.trim();
+
+  if (!ticker) return toast('Ingresa un ticker');
+  if (!date) return toast('Ingresa una fecha');
+  if (type === 'dividend') {
+    if (isNaN(amount) || amount <= 0) return toast('Ingresa el monto del dividendo');
+    shares = 0; price = 0;
+  } else {
+    if (isNaN(shares) || shares <= 0) return toast('Ingresa la cantidad de acciones');
+    if (isNaN(price) || price <= 0) return toast('Ingresa el precio por acción');
+    amount = shares * price;
+  }
+
+  const idx = state.transactions.findIndex(t => t.id === id);
+  const tx = { id, type, date, ticker, name, shares, price, amount, notes };
+  if (idx >= 0) state.transactions[idx] = tx; else state.transactions.push(tx);
+  save();
+  closeTxModal();
+  toast(idx >= 0 ? 'Transacción actualizada' : 'Transacción agregada');
+  renderAll();
+  refreshPrices();
+}
+
+function deleteCurrentTx() {
+  const id = document.getElementById('txId').value;
+  if (!id) return;
+  if (!confirm('¿Eliminar esta transacción?')) return;
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  save();
+  closeTxModal();
+  toast('Transacción eliminada');
+  renderAll();
+}
+
+// ---------- Menu modal ----------
+function openMenu() {
+  document.getElementById('cfgUsdClp').value = state.manualFx || state.fxUsdClp || '';
+  document.getElementById('cfgApiKey').value = state.apiKey || '';
+  document.getElementById('cfgTheme').value = getThemePref();
+  document.getElementById('cfgAlertThreshold').value = state.alertThreshold || 5;
+  document.getElementById('menuModal').classList.add('open');
+}
+function closeMenu() { document.getElementById('menuModal').classList.remove('open'); }
+function saveSettings() {
+  const v = parseFloat(document.getElementById('cfgUsdClp').value);
+  state.manualFx = !isNaN(v) && v > 0 ? v : null;
+  const newKey = document.getElementById('cfgApiKey').value.trim();
+  const keyChanged = newKey !== (state.apiKey || '');
+  state.apiKey = newKey;
+  const themeChoice = document.getElementById('cfgTheme').value;
+  setTheme(themeChoice);
+  const th = parseFloat(document.getElementById('cfgAlertThreshold').value);
+  if (!isNaN(th) && th > 0) state.alertThreshold = th;
+  save();
+  closeMenu();
+  toast('Configuración guardada');
+  renderAll();
+  if (keyChanged && newKey) refreshPrices();
+}
+function resetAll() {
+  if (!confirm('Esto borrará TODAS tus transacciones. ¿Continuar?')) return;
+  state.transactions = [];
+  state.manualFx = null;
+  save();
+  closeMenu();
+  toast('Datos eliminados');
+  renderAll();
+}
+
+// ---------- Sample data ----------
+function loadSample() {
+  if (state.transactions.length && !confirm('Ya tienes transacciones. ¿Reemplazarlas con los datos de ejemplo?')) return;
+  // Datos derivados del screenshot de GOOGL (precios aproximados al cierre de cada fecha).
+  // El usuario debería ajustar precios reales si los conoce.
+  const sample = [
+    { date: '2024-06-12', shares: 1.4547, price: 171.86, amount: 250.00 },
+    { date: '2024-07-22', shares: 0.5556, price: 180.00, amount: 100.00 },
+    { date: '2024-09-09', shares: 0.9868, price: 152.00, amount: 150.00 },
+    { date: '2024-09-19', shares: 0.0021, price: 163.00, amount: 0.34 },
+    { date: '2024-12-19', shares: 0.0027, price: 192.00, amount: 0.51 },
+    { date: '2025-03-04', shares: 0.2941, price: 170.00, amount: 50.00 },
+    { date: '2025-03-20', shares: 0.0034, price: 163.00, amount: 0.56 },
+    { date: '2025-04-01', shares: 0.6420, price: 155.00, amount: 99.51 },
+    { date: '2025-04-08', shares: 0.6579, price: 152.00, amount: 100.00 },
+    { date: '2025-05-07', shares: 0.6173, price: 162.00, amount: 100.00 },
+    { date: '2025-06-20', shares: 0.0054, price: 175.00, amount: 0.94 },
+    { date: '2025-09-18', shares: 0.0039, price: 240.00, amount: 0.94 },
+    { date: '2025-12-17', shares: 0.0049, price: 193.00, amount: 0.94 },
+    { date: '2026-03-19', shares: 0.0059, price: 158.00, amount: 0.94 }
+  ];
+  state.transactions = sample.map((s, i) => ({
+    id: 'sample_' + i,
+    type: s.amount < 1 ? 'drip' : 'buy',
+    date: s.date,
+    ticker: 'GOOGL',
+    name: 'Alphabet Inc.',
+    shares: s.shares,
+    price: s.price,
+    amount: s.amount,
+    notes: s.amount < 1 ? 'Reinversión de dividendo (aprox.)' : ''
+  }));
+  save();
+  closeMenu();
+  toast('Datos de ejemplo cargados');
+  renderAll();
+  refreshPrices();
+}
+
+// ---------- Export / import ----------
+function exportData() {
+  const blob = new Blob([JSON.stringify({
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    transactions: state.transactions,
+    manualFx: state.manualFx
+  }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'portafolio_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup descargado');
+}
+function importDataFile(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.transactions)) throw new Error('Formato inválido');
+      if (state.transactions.length && !confirm('¿Reemplazar las transacciones actuales con las del archivo?')) return;
+      state.transactions = data.transactions;
+      state.manualFx = data.manualFx ?? null;
+      save();
+      toast('Datos importados');
+      renderAll();
+      refreshPrices();
+    } catch (err) {
+      toast('Error: archivo inválido');
+    }
+  };
+  reader.readAsText(f);
+  input.value = '';
+}
+
+// ---------- Computation ----------
+// Devuelve { positions, totals, ytdStartValue, currentValue, byTicker }
+function computePortfolio() {
+  const txByTicker = {};
+  for (const tx of state.transactions) {
+    if (!txByTicker[tx.ticker]) txByTicker[tx.ticker] = [];
+    txByTicker[tx.ticker].push(tx);
+  }
+  const positions = [];
+  for (const ticker of Object.keys(txByTicker)) {
+    const txs = txByTicker[ticker].slice().sort((a,b) => a.date.localeCompare(b.date));
+    let shares = 0, costBasis = 0, realizedGain = 0, dividends = 0;
+    let name = '';
+    for (const tx of txs) {
+      if (tx.name && !name) name = tx.name;
+      if (tx.type === 'buy' || tx.type === 'drip') {
+        shares += tx.shares;
+        costBasis += tx.shares * tx.price;
+        if (tx.type === 'drip') dividends += tx.amount; // also counts as dividend received
+      } else if (tx.type === 'sell') {
+        const avg = shares > 0 ? costBasis / shares : 0;
+        realizedGain += (tx.price - avg) * tx.shares;
+        costBasis -= avg * tx.shares;
+        shares -= tx.shares;
+      } else if (tx.type === 'dividend') {
+        dividends += tx.amount;
+      }
+    }
+    const avgPrice = shares > 0 ? costBasis / shares : 0;
+    const priceInfo = state.prices[ticker] || {};
+    const manualPrice = state.manualPrices[ticker];
+    const currentPrice = (manualPrice != null && manualPrice > 0) ? manualPrice : (priceInfo.price ?? null);
+    const priceIsManual = (manualPrice != null && manualPrice > 0);
+    const marketValue = (currentPrice ?? avgPrice) * shares;
+    const unrealized = currentPrice != null ? (currentPrice - avgPrice) * shares : 0;
+    const unrealizedPct = avgPrice > 0 && currentPrice != null ? ((currentPrice - avgPrice) / avgPrice) * 100 : 0;
+    positions.push({
+      ticker, name, shares, costBasis, avgPrice, realizedGain, dividends,
+      currentPrice, marketValue, unrealized, unrealizedPct,
+      txs, hasPrice: currentPrice != null, priceIsManual
+    });
+  }
+  positions.sort((a,b) => b.marketValue - a.marketValue);
+
+  const totals = positions.reduce((acc, p) => {
+    acc.cost += p.costBasis;
+    acc.value += p.marketValue;
+    acc.unrealized += p.unrealized;
+    acc.realized += p.realizedGain;
+    acc.dividends += p.dividends;
+    return acc;
+  }, { cost: 0, value: 0, unrealized: 0, realized: 0, dividends: 0 });
+  totals.unrealizedPct = totals.cost > 0 ? (totals.unrealized / totals.cost) * 100 : 0;
+  totals.totalReturn = totals.unrealized + totals.realized + totals.dividends;
+  totals.totalReturnPct = totals.cost > 0 ? (totals.totalReturn / totals.cost) * 100 : 0;
+
+  return { positions, totals };
+}
+
+// ---------- Pricing: Yahoo Finance via CORS proxies + mindicador ----------
+// CORS proxies (en orden de preferencia). Solo funcionan con origin http(s)://, NO con file://.
+// El primero que responda gana.
+const PROXIES = [
+  { name: 'allorigins',  wrap: url => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url) },
+  { name: 'codetabs',    wrap: url => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url) },
+  { name: 'cors-eu',     wrap: url => 'https://cors.eu.org/' + url }
+];
+
+// Convert ticker to Stooq symbol. ^XYZ for indices, lowercase + '.us' for US stocks/ETFs.
+function stooqSymbol(ticker) {
+  if (ticker.startsWith('^')) return ticker.toLowerCase();
+  return ticker.toLowerCase() + '.us';
+}
+
+// Stooq YTD: returns daily CSV with Date,Open,High,Low,Close,Volume
+async function fetchStooqYtd(ticker) {
+  const today = new Date();
+  const yyyy = today.getUTCFullYear();
+  const startStr = `${yyyy}0101`;
+  const endStr = today.toISOString().slice(0, 10).replace(/-/g, '');
+  const sym = encodeURIComponent(stooqSymbol(ticker));
+  const url = `https://stooq.com/q/d/l/?s=${sym}&i=d&d1=${startStr}&d2=${endStr}`;
+
+  let lastErr;
+  for (const p of PROXIES) {
+    try {
+      const r = await fetch(p.wrap(url), { cache: 'no-store' });
+      if (!r.ok) { lastErr = new Error(`${p.name} HTTP ${r.status}`); continue; }
+      const text = await r.text();
+      const trimmed = text.trim();
+      // Stooq devuelve "No data" o vacío si el ticker no existe / sin datos
+      if (!trimmed || /^no\s*data/i.test(trimmed) || /^error/i.test(trimmed)) {
+        lastErr = new Error(`${p.name}: ticker no encontrado en Stooq`);
+        continue;
+      }
+      const lines = trimmed.split(/\r?\n/);
+      if (lines.length < 2) { lastErr = new Error(`${p.name} sin filas`); continue; }
+      const series = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',');
+        if (cols.length < 5) continue;
+        const close = parseFloat(cols[4]);
+        if (!isNaN(close) && close > 0) series.push({ date: cols[0], close });
+      }
+      if (!series.length) { lastErr = new Error(`${p.name} sin datos`); continue; }
+      return {
+        currentPrice: series[series.length - 1].close,
+        prevClose: series.length > 1 ? series[series.length - 2].close : null,
+        series,
+        proxy: 'stooq@' + p.name
+      };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('Stooq: todos los proxies fallaron');
+}
+
+// Twelve Data: directo, sin proxy, requiere API key gratis (https://twelvedata.com)
+// Mapea símbolos: ^SPX → SPX, ^XYZ → XYZ
+async function fetchTwelveDataYtd(ticker, apiKey) {
+  const today = new Date();
+  const startDate = today.getUTCFullYear() + '-01-01';
+  const sym = ticker.startsWith('^') ? ticker.slice(1) : ticker;
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&start_date=${startDate}&apikey=${encodeURIComponent(apiKey)}&format=JSON&order=ASC`;
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`twelvedata HTTP ${r.status}`);
+  const data = await r.json();
+  if (data.status === 'error' || data.code) {
+    throw new Error(`twelvedata: ${data.message || 'error'}`);
+  }
+  if (!data.values || !data.values.length) throw new Error('twelvedata: sin datos');
+  const series = data.values
+    .map(v => ({ date: v.datetime, close: parseFloat(v.close) }))
+    .filter(v => !isNaN(v.close));
+  if (!series.length) throw new Error('twelvedata: serie vacía');
+  return {
+    currentPrice: series[series.length - 1].close,
+    prevClose: series.length > 1 ? series[series.length - 2].close : null,
+    series,
+    proxy: 'twelvedata'
+  };
+}
+
+// Caché en localStorage para no quemar créditos en cada refresh.
+// Mantenido corto (15 min) para que abrir la app al día siguiente traiga datos
+// frescos automáticamente y un refresh manual con el botón principal siempre
+// pide al API (forceRefresh=true). Si necesitas datos en tiempo real ahora,
+// el botón principal hace eso. Si necesitas reset total, usa "Forzar" en ⋯.
+const CACHE_PRICE_TTL = 15 * 60 * 1000;       // 15 minutos
+const CACHE_SERIES_TTL = 15 * 60 * 1000;      // 15 minutos (mismo TTL — Twelve Data devuelve ambos en una sola llamada)
+
+function cacheKey(ticker) { return 'cache_ticker_' + ticker; }
+function cacheGet(ticker, ttlMs) {
+  try {
+    const raw = localStorage.getItem(cacheKey(ticker));
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (Date.now() - obj.ts > ttlMs) return null;
+    return obj.data;
+  } catch { return null; }
+}
+function cacheSet(ticker, data) {
+  try {
+    localStorage.setItem(cacheKey(ticker), JSON.stringify({ data, ts: Date.now() }));
+  } catch (e) { console.warn('cache set fail', e); }
+}
+function cacheClear() {
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith('cache_ticker_')) localStorage.removeItem(k);
+  }
+}
+
+// Rate limiter para Twelve Data: 1 call cada 9 segundos = ~6.7/min (margen sobre límite de 8/min)
+const rateLimit = { lastCall: 0, minDelayMs: 9000 };
+async function applyRateLimit() {
+  const now = Date.now();
+  const wait = rateLimit.minDelayMs - (now - rateLimit.lastCall);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  rateLimit.lastCall = Date.now();
+}
+
+// Estrategia: si hay API key, intenta Twelve Data primero (directo, sin proxy).
+// Si falla o no hay key, intenta Stooq vía proxies CORS. Usa caché si está fresca.
+async function fetchTickerData(ticker, opts = {}) {
+  const { forceRefresh = false, onStatus = null } = opts;
+
+  if (!forceRefresh) {
+    const cached = cacheGet(ticker, CACHE_SERIES_TTL);
+    if (cached) {
+      if (onStatus) onStatus('cache');
+      return { ...cached, proxy: 'cache' };
+    }
+  }
+
+  const errs = [];
+  if (state.apiKey && state.apiKey.trim()) {
+    try {
+      if (onStatus) onStatus('twelvedata');
+      await applyRateLimit();
+      const data = await fetchTwelveDataYtd(ticker, state.apiKey.trim());
+      cacheSet(ticker, { currentPrice: data.currentPrice, prevClose: data.prevClose, series: data.series });
+      return data;
+    } catch (e) { errs.push('TD:' + (e.message || e)); }
+  }
+  try {
+    if (onStatus) onStatus('stooq');
+    const data = await fetchStooqYtd(ticker);
+    cacheSet(ticker, { currentPrice: data.currentPrice, prevClose: data.prevClose, series: data.series });
+    return data;
+  }
+  catch (e) { errs.push('Stooq:' + (e.message || e)); }
+  throw new Error(errs.join(' / '));
+}
+
+async function fetchUsdClp() {
+  // mindicador.cl: CORS abierto, sin API key
+  try {
+    const r = await fetch('https://mindicador.cl/api/dolar', { cache: 'no-store' });
+    if (r.ok) {
+      const data = await r.json();
+      if (data?.serie?.[0]?.valor) return data.serie[0].valor;
+    }
+  } catch (e) {}
+  // Frankfurter: ECB rates
+  try {
+    const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=CLP', { cache: 'no-store' });
+    if (r.ok) {
+      const data = await r.json();
+      if (data?.rates?.CLP) return data.rates.CLP;
+    }
+  } catch (e) {}
+  // exchangerate-api via proxy
+  try {
+    for (const p of PROXIES) {
+      const r = await fetch(p.wrap('https://open.er-api.com/v6/latest/USD'), { cache: 'no-store' });
+      if (!r.ok) continue;
+      const data = await r.json().catch(() => null);
+      if (data?.rates?.CLP) return data.rates.CLP;
+    }
+  } catch (e) {}
+  return null;
+}
+
+// ---------- Refresh ----------
+async function refreshPrices(opts = {}) {
+  const { forceRefresh = false } = opts;
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  const tickers = Array.from(new Set(state.transactions.map(t => t.ticker)));
+  const status = document.getElementById('statusBar');
+  state.diagnostic = '';
+
+  // FX en paralelo (no usa créditos de Twelve Data)
+  if (!state.manualFx) {
+    fetchUsdClp().then(fx => { if (fx) state.fxUsdClp = fx; renderSummary(); }).catch(() => {});
+  }
+
+  // Series por ticker — secuencial para respetar rate limit (8 calls/min de Twelve Data)
+  const allSymbols = [...tickers, BENCHMARK_TICKER];
+  const errors = [];
+  const successes = [];
+  const sourcesUsed = new Set();
+  let cacheHits = 0;
+
+  for (let i = 0; i < allSymbols.length; i++) {
+    const sym = allSymbols[i];
+    btn.textContent = `Actualizando ${i + 1}/${allSymbols.length} · ${sym}`;
+    try {
+      const data = await fetchTickerData(sym, { forceRefresh });
+      state.prices[sym] = {
+        price: data.currentPrice,
+        prevClose: data.prevClose,
+        asOf: new Date().toISOString().slice(0, 10)
+      };
+      state.seriesCache[sym] = data.series;
+      // Guarda el snapshot del día para poder comparar entre visitas
+      saveSnapshotForToday(sym, data.currentPrice);
+      successes.push(`${sym}@${data.proxy}`);
+      sourcesUsed.add(data.proxy);
+      if (data.proxy === 'cache') cacheHits++;
+      // Render incrementalmente para que el usuario vea progreso
+      renderSummary();
+      renderPositions();
+    } catch (e) {
+      errors.push(`${sym} (${(e && e.message) || e})`);
+    }
+  }
+
+  buildHistory(tickers);
+
+  document.getElementById('lastUpdate').textContent =
+    'Actualizado ' + new Date().toLocaleString('es-CL') +
+    (sourcesUsed.size ? ` · ${Array.from(sourcesUsed).join(', ')}` : '') +
+    (cacheHits ? ` · ${cacheHits} de caché` : '');
+
+  if (errors.length === 0) {
+    status.innerHTML = '';
+  } else if (successes.length === 0) {
+    const keyHint = state.apiKey ? '' : ' Solución más confiable: registra una API key gratis de Twelve Data (1 minuto) en "⋯" → "API key de Twelve Data".';
+    status.innerHTML = `<span class="neg">⚠ Ningún ticker pudo actualizarse.</span> Los proxies CORS están fallando.${keyHint} Mientras tanto, click en cualquier celda de "Precio actual" para ingresar precio manual.`;
+  } else {
+    const isRateLimited = errors.some(e => /credits|rate|limit/i.test(e));
+    const hint = isRateLimited
+      ? ` <span class="neg">Rate limit de Twelve Data alcanzado.</span> Los datos quedan en caché por 6 horas. Espera 1 minuto y reintenta — los faltantes se irán completando.`
+      : '';
+    status.innerHTML = `Faltaron <strong>${errors.length}</strong> tickers: ${errors.map(e => e.split(' ')[0]).join(', ')}.${hint} <button class="small" onclick="showDiag()">Ver diagnóstico</button>`;
+    state.diagnostic = 'OK (' + successes.length + '): ' + successes.join(', ') + '\n\nErrores (' + errors.length + '):\n' + errors.join('\n');
+  }
+
+  btn.disabled = false; btn.textContent = 'Actualizar precios';
+  // Persiste los snapshots del día (se llenaron durante el loop con saveSnapshotForToday)
+  save();
+  renderAll();
+}
+
+// Botón "Forzar actualización" — limpia caché y refetch
+function forceRefreshPrices() {
+  if (!confirm('Esto va a borrar el caché y volver a pedir TODOS los tickers a Twelve Data (puede tomar ~5 minutos por el rate limit). ¿Continuar?')) return;
+  cacheClear();
+  refreshPrices({ forceRefresh: true });
+}
+
+function showDiag() {
+  alert('Diagnóstico de la última actualización:\n\n' + (state.diagnostic || 'sin información'));
+}
+
+function buildHistory(tickers) {
+  const benchSeries = state.seriesCache[BENCHMARK_TICKER] || [];
+  const tickerSeries = {};
+  for (const t of tickers) tickerSeries[t] = state.seriesCache[t] || [];
+
+  const allDates = new Set();
+  benchSeries.forEach(p => allDates.add(p.date));
+  Object.values(tickerSeries).forEach(arr => arr.forEach(p => allDates.add(p.date)));
+  const sortedDates = Array.from(allDates).sort();
+  if (!sortedDates.length) {
+    state.history = { dates: [], portfolio: [], benchmark: [] };
+    return;
+  }
+
+  // Pre-process: for each date, for each ticker, find close (forward-fill from earliest known)
+  function fillSeries(series, dates) {
+    const out = {};
+    let lastClose = null;
+    let i = 0;
+    for (const d of dates) {
+      while (i < series.length && series[i].date <= d) {
+        lastClose = series[i].close;
+        i++;
+      }
+      out[d] = lastClose;
+    }
+    return out;
+  }
+  const benchFilled = fillSeries(benchSeries, sortedDates);
+  const tickFilled = {};
+  for (const t of tickers) tickFilled[t] = fillSeries(tickerSeries[t] || [], sortedDates);
+
+  // Compute shares held over time per ticker
+  function sharesAt(ticker, dateStr) {
+    let shares = 0;
+    for (const tx of state.transactions.filter(x => x.ticker === ticker && x.date <= dateStr)) {
+      if (tx.type === 'buy' || tx.type === 'drip') shares += tx.shares;
+      else if (tx.type === 'sell') shares -= tx.shares;
+    }
+    return shares;
+  }
+  // Cumulative cash invested up to date (cost basis flow)
+  function netInvestedAt(dateStr) {
+    let n = 0;
+    for (const tx of state.transactions.filter(x => x.date <= dateStr)) {
+      if (tx.type === 'buy') n += tx.amount;
+      else if (tx.type === 'sell') n -= tx.amount;
+      else if (tx.type === 'drip') n += 0; // dividend reinvested - capital ya estaba dentro
+    }
+    return n;
+  }
+
+  // Find baseline: portfolio value at YTD start.
+  // We'll synthesize a "Jan 1" point using forward-fill.
+  const portfolioVal = sortedDates.map(d => {
+    let v = 0;
+    for (const t of tickers) {
+      const sh = sharesAt(t, d);
+      const px = tickFilled[t][d];
+      if (sh > 0 && px != null) v += sh * px;
+    }
+    return v;
+  });
+
+  // Normalize to YTD: use first non-zero portfolio value as baseline,
+  // but adjust for net cash flows so the benchmark comparison is fair (Modified Dietz simplified).
+  const baseValue = portfolioVal.find(v => v > 0);
+  const baseDate = sortedDates[portfolioVal.findIndex(v => v > 0)];
+
+  if (!baseValue || !baseDate) {
+    state.history = { dates: [], portfolio: [], benchmark: [] };
+    return;
+  }
+
+  const baseInvested = netInvestedAt(baseDate);
+  // Normalized portfolio return % = (current_value - net_invested_since_base) / base_value
+  const portReturn = sortedDates.map((d, i) => {
+    if (d < baseDate || baseValue === 0) return null;
+    const investedDelta = netInvestedAt(d) - baseInvested;
+    const adjValue = portfolioVal[i] - investedDelta;
+    return ((adjValue - baseValue) / baseValue) * 100;
+  });
+
+  const benchBase = benchFilled[baseDate];
+  const benchReturn = sortedDates.map(d => {
+    const px = benchFilled[d];
+    if (!px || !benchBase || d < baseDate) return null;
+    return ((px - benchBase) / benchBase) * 100;
+  });
+
+  state.history = {
+    dates: sortedDates,
+    portfolio: portReturn,
+    benchmark: benchReturn,
+    baseDate
+  };
+}
+
+// ---------- Render ----------
+function renderAll() {
+  renderSummary();
+  renderPositions();
+  updateTxCount();
+  // Solo renderizamos tabs y filas de transacciones si la sección está expandida —
+  // ahorra trabajo cuando la sección está colapsada (que es el estado por defecto).
+  if (!state.txCollapsed) {
+    renderTxTabs();
+    renderTransactions();
+  }
+  renderBenchmarkChart();
+}
+
+function renderSummary() {
+  const { positions, totals } = computePortfolio();
+  const fx = state.manualFx || state.fxUsdClp;
+  const pct = totals.unrealizedPct;
+  const pctClass = pct > 0 ? 'pos' : pct < 0 ? 'neg' : 'neu';
+  const arrow = pct > 0 ? '▲' : pct < 0 ? '▼' : '·';
+
+  // YTD
+  const histPort = (state.history.portfolio || []).filter(v => v != null);
+  const histBench = (state.history.benchmark || []).filter(v => v != null);
+  const ytdPort = histPort.length ? histPort[histPort.length - 1] : null;
+  const ytdBench = histBench.length ? histBench[histBench.length - 1] : null;
+  const ytdDelta = (ytdPort != null && ytdBench != null) ? ytdPort - ytdBench : null;
+
+  let ytdHtml;
+  if (ytdPort == null) {
+    ytdHtml = `<div class="stat-value neu">—</div><div class="stat-sub">Esperando datos</div>`;
+  } else {
+    const ytdPortClass = ytdPort > 0 ? 'pos' : ytdPort < 0 ? 'neg' : 'neu';
+    const ytdBenchClass = (ytdBench != null && ytdBench >= 0) ? 'pos' : 'neg';
+    if (ytdDelta != null) {
+      // Headline = delta en puntos porcentuales (Mi YTD - S&P 500)
+      const deltaClass = ytdDelta > 0 ? 'pos' : ytdDelta < 0 ? 'neg' : 'neu';
+      const deltaArrow = ytdDelta > 0 ? '▲' : ytdDelta < 0 ? '▼' : '·';
+      const deltaSign = ytdDelta >= 0 ? '+' : '−';
+      const deltaTxt = `${ytdDelta >= 0 ? 'Le ganas al S&P 500 por ' : 'Le pierdes al S&P 500 por '}${Math.abs(ytdDelta).toFixed(2)} pp`;
+      ytdHtml = `
+        <div class="stat-value ${deltaClass}" title="${deltaTxt}"><span class="arrow">${deltaArrow}</span>${deltaSign}${Math.abs(ytdDelta).toFixed(2)} pp</div>
+        <div class="stat-sub">Mi YTD: <span class="${ytdPortClass}">${fmt.pct(ytdPort)}</span></div>
+        <div class="stat-sub">S&P 500: <span class="${ytdBenchClass}">${fmt.pct(ytdBench)}</span></div>
+      `;
+    } else {
+      // Sin datos del benchmark — mostramos sólo el YTD absoluto como fallback
+      ytdHtml = `
+        <div class="stat-value ${ytdPortClass}">${fmt.pct(ytdPort)}</div>
+        <div class="stat-sub">Mi YTD (S&P 500 sin datos)</div>
+      `;
+    }
+  }
+
+  const html = `
+    <div class="card">
+      <div class="stat-label">Valor de mercado</div>
+      <div class="stat-value">${fmt.usd(totals.value)}</div>
+      <div class="stat-sub">${fx ? fmt.clp(totals.value * fx) + ' CLP' : 'CLP no disponible'}</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Ganancia no realizada</div>
+      <div class="stat-value ${pctClass}"><span class="arrow">${arrow}</span>${fmt.usdSign(totals.unrealized)}</div>
+      <div class="stat-sub ${pctClass}">${fmt.pct(pct)} sobre costo</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Costo total invertido</div>
+      <div class="stat-value">${fmt.usd(totals.cost)}</div>
+      <div class="stat-sub">G/P realizada: <span class="${totals.realized >= 0 ? 'pos' : 'neg'}">${fmt.usdSign(totals.realized)}</span> · Dividendos: <span class="pos">${fmt.usd(totals.dividends)}</span></div>
+    </div>
+    <div class="card">
+      <div class="stat-label">YTD vs S&P 500</div>
+      ${ytdHtml}
+    </div>
+  `;
+  document.getElementById('summary').innerHTML = html;
+
+  document.getElementById('positionsMeta').textContent =
+    `${positions.length} posicion${positions.length === 1 ? '' : 'es'} · FX USD/CLP: ${fx ? fx.toLocaleString('es-CL', {maximumFractionDigits: 2}) : '—'}`;
+}
+
+function sortPositionsBy(key) {
+  const s = state.sortPositions;
+  if (s.key !== key) {
+    // primer click en una columna nueva → desc
+    state.sortPositions = { key, dir: 'desc' };
+  } else if (s.dir === 'desc') {
+    // segundo click → asc
+    state.sortPositions = { key, dir: 'asc' };
+  } else {
+    // tercer click → vuelve al orden por defecto
+    state.sortPositions = { key: null, dir: 'desc' };
+  }
+  renderPositions();
+}
+
+function applyPositionsSort(positions) {
+  const { key, dir } = state.sortPositions;
+  if (!key) return positions;
+  const mult = dir === 'asc' ? 1 : -1;
+  // Posiciones sin precio (hasPrice=false) van siempre al final cuando se ordena por
+  // columnas que dependen del precio actual. Así el orden tiene sentido visual.
+  const priceDep = key === 'currentPrice' || key === 'marketValue' || key === 'unrealized' || key === 'unrealizedPct' || key === 'todayChange';
+  // El cambio del día no vive en el objeto position — se calcula desde state.prices
+  const getter = (p) => key === 'todayChange' ? todayChangePct(p.ticker) : p[key];
+  return positions.slice().sort((a, b) => {
+    if (priceDep) {
+      if (!a.hasPrice && !b.hasPrice) return 0;
+      if (!a.hasPrice) return 1;
+      if (!b.hasPrice) return -1;
+    }
+    const rawA = getter(a);
+    const rawB = getter(b);
+    // null-safe: tickers sin dato van al final
+    if (rawA == null && rawB == null) return 0;
+    if (rawA == null) return 1;
+    if (rawB == null) return -1;
+    const va = Number(rawA) || 0;
+    const vb = Number(rawB) || 0;
+    if (va === vb) return a.ticker.localeCompare(b.ticker);
+    return (va - vb) * mult;
+  });
+}
+
+function renderHighlights(positions) {
+  const el = document.getElementById('highlights');
+  if (!el) return;
+  const threshold = state.alertThreshold || 5;
+  const movers = positions
+    .map(p => ({ ticker: p.ticker, pct: todayChangePct(p.ticker) }))
+    .filter(m => m.pct != null && Math.abs(m.pct) >= threshold)
+    .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+  // Mostramos todos los movers para que el banner siempre coincida con las filas
+  // marcadas con ⚠ ALERTA en la tabla. El CSS (flex-wrap) maneja muchos chips.
+  if (!movers.length) {
+    el.classList.remove('has-items');
+    el.innerHTML = '';
+    return;
+  }
+  const items = movers.map(m => {
+    const cls = m.pct > 0 ? 'pos' : 'neg';
+    const arr = m.pct > 0 ? '▲' : '▼';
+    return `<span class="hl-item ${cls}">${m.ticker} ${arr} ${m.pct >= 0 ? '+' : ''}${m.pct.toFixed(2)}%</span>`;
+  }).join('');
+  const tip = `Variación intradía vs. cierre anterior — se actualiza con cada refresco de precios. Sólo aparecen las posiciones cuyo movimiento del día supera el umbral configurado (${threshold}%).`;
+  el.innerHTML = `<span class="hl-label" title="${tip}">⚠ Destacados hoy <span class="hl-info" aria-hidden="true">ⓘ</span></span>${items}`;
+  el.classList.add('has-items');
+}
+
+function updateSortIndicators() {
+  const ths = document.querySelectorAll('#positionsTable th.sortable');
+  const { key, dir } = state.sortPositions;
+  ths.forEach(th => {
+    const k = th.getAttribute('data-sort');
+    const ind = th.querySelector('.sort-ind');
+    if (k === key) {
+      th.classList.add('sorted');
+      if (ind) ind.textContent = dir === 'asc' ? '▴' : '▾';
+    } else {
+      th.classList.remove('sorted');
+      if (ind) ind.textContent = '▾';
+    }
+  });
+}
+
+function renderPositions() {
+  const { positions, totals } = computePortfolio();
+  const sorted = applyPositionsSort(positions);
+  const tbody = document.querySelector('#positionsTable tbody');
+  const fx = state.manualFx || state.fxUsdClp;
+  updateSortIndicators();
+  renderHighlights(positions); // tarjeta de "Destacados hoy"
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty"><p>No tienes posiciones todavía.</p><p><button class="primary" onclick="openTxModal()">+ Agregar primera transacción</button> o <button onclick="loadSample()">cargar ejemplo</button></p></div></td></tr>`;
+    return;
+  }
+
+  const rows = [];
+  for (const p of sorted) {
+    const expanded = !!state.expanded[p.ticker];
+    const pctClass = p.unrealizedPct > 0 ? 'pos' : p.unrealizedPct < 0 ? 'neg' : 'neu';
+    const arrow = p.unrealizedPct > 0 ? '▲' : p.unrealizedPct < 0 ? '▼' : '·';
+    const initials = p.ticker.slice(0,3);
+    // Cambios temporales (capa 1 + capa 2 + capa 3)
+    const todayPct = todayChangePct(p.ticker);
+    const todayClass = todayPct == null ? 'neu' : todayPct > 0 ? 'pos' : todayPct < 0 ? 'neg' : 'neu';
+    const todayArrow = todayPct == null ? '·' : todayPct > 0 ? '▲' : todayPct < 0 ? '▼' : '·';
+    const todayTxt = todayPct == null ? '—' : `<span class="arrow">${todayArrow}</span>${fmt.pct(todayPct)}`;
+    const isAlert = todayPct != null && Math.abs(todayPct) >= (state.alertThreshold || 5);
+    const alertPill = isAlert ? `<span class="alert-pill" title="Movimiento del día sobre el umbral configurado (${state.alertThreshold}%)">⚠ ALERTA</span>` : '';
+    const slv = sinceLastVisitPct(p.ticker);
+    let slvBadge = '';
+    if (slv && slv.pct != null) {
+      const cls = slv.pct > 0 ? 'pos' : slv.pct < 0 ? 'neg' : 'neu';
+      const arr = slv.pct > 0 ? '▲' : slv.pct < 0 ? '▼' : '·';
+      const rel = fmtRelativeDate(slv.fromDate);
+      const fullDate = new Date(slv.fromDate + 'T00:00:00').toLocaleDateString('es-CL', { day:'2-digit', month:'2-digit', year:'numeric' });
+      const tooltip = `Comparado con tu visita anterior\nFecha del snapshot: ${fullDate} (${rel})\nPrecio guardado: ${fmt.usd(slv.fromPrice)}\nPrecio actual: ${fmt.usd(p.currentPrice)}\nDiferencia: ${fmt.pct(slv.pct)}`;
+      slvBadge = `<div class="ticker-delta ${cls}" title="${escapeHtml(tooltip)}">${arr} ${fmt.pct(slv.pct)} vs visita anterior (${rel})</div>`;
+    }
+    rows.push(`
+      <tr class="clickable${isAlert ? ' alert-row' : ''}" onclick="toggleExpand('${p.ticker}')">
+        <td>
+          <div class="ticker-cell">
+            <div class="ticker-badge">${initials}</div>
+            <div>
+              <div>${p.ticker}${alertPill}</div>
+              ${p.name ? `<div class="ticker-name">${escapeHtml(p.name)}</div>` : ''}
+              ${slvBadge}
+            </div>
+          </div>
+        </td>
+        <td data-col="shares">${fmt.shares(p.shares)}</td>
+        <td data-col="avgPrice">${fmt.usd(p.avgPrice)}</td>
+        <td data-col="currentPrice" onclick="event.stopPropagation(); editManualPrice('${p.ticker}')" style="cursor:pointer" title="Click para editar precio manualmente">
+          ${p.hasPrice ? fmt.usd(p.currentPrice) + (p.priceIsManual ? ' <span class="chip" style="font-size:9px;padding:1px 6px">MANUAL</span>' : '') : '<span class="neu">— (click)</span>'}
+        </td>
+        <td data-col="costBasis">${fmt.usd(p.costBasis)}</td>
+        <td data-col="marketValue">${p.hasPrice ? fmt.usd(p.marketValue) : '<span class="neu">—</span>'}</td>
+        <td data-col="unrealized" class="${pctClass}">${p.hasPrice ? fmt.usdSign(p.unrealized) : '—'}</td>
+        <td data-col="unrealizedPct" class="${pctClass}">${p.hasPrice ? '<span class="arrow">'+arrow+'</span>'+fmt.pct(p.unrealizedPct) : '—'}</td>
+        <td data-col="todayChange" class="${todayClass}">${todayTxt}</td>
+        <td>
+          <div style="display:inline-flex;gap:4px;justify-content:flex-end;">
+            <button class="ghost small" title="Compartir como imagen" onclick="event.stopPropagation(); openShareModal('${p.ticker}')">📤</button>
+            <button class="ghost small" onclick="event.stopPropagation(); toggleExpand('${p.ticker}')">${expanded ? '▴' : '▾'}</button>
+          </div>
+        </td>
+      </tr>
+    `);
+    if (expanded) {
+      const txList = p.txs.slice().sort((a,b) => b.date.localeCompare(a.date));
+      const txHtml = txList.map(tx => `
+        <tr>
+          <td>${fmt.date(tx.date)}</td>
+          <td><span class="chip ${tx.type}">${typeLabel(tx.type)}</span></td>
+          <td>${tx.type === 'dividend' ? '—' : fmt.shares(tx.shares)}</td>
+          <td>${tx.type === 'dividend' ? '—' : fmt.usd(tx.price)}</td>
+          <td>${fmt.usd(tx.amount)}</td>
+          <td>${escapeHtml(tx.notes || '')}</td>
+          <td><button class="ghost small" onclick="event.stopPropagation(); openTxModal('${tx.id}')">Editar</button></td>
+        </tr>
+      `).join('');
+      rows.push(`
+        <tr class="expand-row"><td colspan="10"><div class="inner">
+          <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;">
+            <div><strong>Dividendos recibidos:</strong> <span class="pos">${fmt.usd(p.dividends)}</span></div>
+            <div><strong>G/P realizada:</strong> <span class="${p.realizedGain >= 0 ? 'pos' : 'neg'}">${fmt.usdSign(p.realizedGain)}</span></div>
+            ${fx && p.hasPrice ? `<div><strong>Valor CLP:</strong> ${fmt.clp(p.marketValue * fx)}</div>` : ''}
+            <div style="margin-left:auto"><button class="small primary" onclick="event.stopPropagation(); prefillNewTxFor('${p.ticker}', '${escapeHtml(p.name || '')}')">+ Nueva transacción</button></div>
+          </div>
+          <table style="font-size:12px">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Acciones</th><th>Precio</th><th>Total</th><th>Notas</th><th></th></tr></thead>
+            <tbody>${txHtml}</tbody>
+          </table>
+        </div></td></tr>
+      `);
+    }
+  }
+  tbody.innerHTML = rows.join('');
+}
+
+function toggleExpand(ticker) {
+  state.expanded[ticker] = !state.expanded[ticker];
+  renderPositions();
+}
+
+function editManualPrice(ticker) {
+  const cur = state.manualPrices[ticker] ?? state.prices[ticker]?.price ?? '';
+  const v = prompt(
+    `Precio manual para ${ticker} (USD)\n\nDeja vacío para volver al precio del API.`,
+    cur
+  );
+  if (v === null) return;
+  if (v.trim() === '') {
+    delete state.manualPrices[ticker];
+    toast(`${ticker}: usando precio del API`);
+  } else {
+    const num = parseFloat(v.replace(',', '.'));
+    if (isNaN(num) || num <= 0) { toast('Precio inválido'); return; }
+    state.manualPrices[ticker] = num;
+    toast(`${ticker}: precio fijado en ${fmt.usd(num)}`);
+  }
+  save();
+  renderAll();
+}
+
+function prefillNewTxFor(ticker, name) {
+  openTxModal();
+  document.getElementById('txTicker').value = ticker;
+  document.getElementById('txName').value = name;
+}
+
+function typeLabel(t) {
+  return { buy: 'Compra', sell: 'Venta', dividend: 'Dividendo', drip: 'DRIP' }[t] || t;
+}
+
+function renderTxTabs() {
+  const tickers = Array.from(new Set(state.transactions.map(t => t.ticker))).sort();
+  const tabs = ['<button class="tab ' + (state.filterTicker === 'all' ? 'active' : '') + '" onclick="setFilter(\'all\')">Todas</button>']
+    .concat(tickers.map(t => `<button class="tab ${state.filterTicker === t ? 'active' : ''}" onclick="setFilter('${t}')">${t}</button>`));
+  const tabsEl = document.getElementById('txTabs');
+  tabsEl.innerHTML = tabs.join('');
+  // Detecta overflow para mostrar el degradado y desplaza la pestaña activa a la vista
+  requestAnimationFrame(() => updateTabsOverflow());
+  const active = tabsEl.querySelector('.tab.active');
+  if (active && typeof active.scrollIntoView === 'function') {
+    try { active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
+}
+
+function updateTabsOverflow() {
+  const wrap = document.getElementById('txTabsWrap');
+  const tabsEl = document.getElementById('txTabs');
+  if (!wrap || !tabsEl) return;
+  const overflowing = tabsEl.scrollWidth > tabsEl.clientWidth + 1;
+  const atEnd = tabsEl.scrollLeft + tabsEl.clientWidth >= tabsEl.scrollWidth - 1;
+  wrap.classList.toggle('has-overflow', overflowing && !atEnd);
+}
+window.addEventListener('resize', () => updateTabsOverflow());
+
+function setFilter(t) { state.filterTicker = t; renderTxTabs(); renderTransactions(); }
+
+function renderTransactions() {
+  const tbody = document.querySelector('#transactionsTable tbody');
+  const filtered = state.transactions
+    .filter(t => state.filterTicker === 'all' || t.ticker === state.filterTicker)
+    .sort((a,b) => b.date.localeCompare(a.date));
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><p>Sin transacciones aún.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(tx => `
+    <tr>
+      <td>${fmt.date(tx.date)}</td>
+      <td><strong>${tx.ticker}</strong></td>
+      <td><span class="chip ${tx.type}">${typeLabel(tx.type)}</span></td>
+      <td>${tx.type === 'dividend' ? '—' : fmt.shares(tx.shares)}</td>
+      <td>${tx.type === 'dividend' ? '—' : fmt.usd(tx.price)}</td>
+      <td>${fmt.usd(tx.amount)}</td>
+      <td>${escapeHtml(tx.notes || '')}</td>
+      <td><button class="ghost small" onclick="openTxModal('${tx.id}')">Editar</button></td>
+    </tr>
+  `).join('');
+}
+
+let benchChart;
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#','').trim();
+  const full = h.length === 3 ? h.split('').map(c=>c+c).join('') : h;
+  const r = parseInt(full.slice(0,2), 16);
+  const g = parseInt(full.slice(2,4), 16);
+  const b = parseInt(full.slice(4,6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+function renderBenchmarkChart() {
+  const ctx = document.getElementById('benchmarkChart');
+  if (!ctx) return;
+  const primary = cssVar('--primary') || '#2563eb';
+  const muted = cssVar('--text-muted') || '#8a94a6';
+  const grid = cssVar('--chart-grid') || '#eef1f6';
+  const text = cssVar('--text-soft') || '#5b6778';
+  const fill = hexToRgba(primary, 0.08);
+
+  const data = state.history;
+  if (!data || !data.dates || !data.dates.length) {
+    if (benchChart) { benchChart.destroy(); benchChart = null; }
+    const c = ctx.getContext('2d');
+    c.clearRect(0,0,ctx.width,ctx.height);
+    c.font = '13px sans-serif';
+    c.fillStyle = muted;
+    c.textAlign = 'center';
+    c.fillText('Aún sin datos para comparar. Agrega transacciones y actualiza precios.', ctx.width/2, ctx.height/2);
+    return;
+  }
+  const labels = data.dates;
+  const portfolio = data.portfolio;
+  const bench = data.benchmark;
+  if (benchChart) benchChart.destroy();
+  benchChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Mi portafolio',
+          data: portfolio,
+          borderColor: primary,
+          backgroundColor: fill,
+          fill: true,
+          tension: .25,
+          spanGaps: true,
+          pointRadius: 0,
+          borderWidth: 2.5
+        },
+        {
+          label: BENCHMARK_LABEL,
+          data: bench,
+          borderColor: muted,
+          borderDash: [5,4],
+          fill: false,
+          tension: .25,
+          spanGaps: true,
+          pointRadius: 0,
+          borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 12 }, color: text } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y == null ? '—' : ctx.parsed.y.toFixed(2) + '%'}`
+          }
+        }
+      },
+      scales: {
+        y: {
+          ticks: { callback: v => v + '%', font: { size: 11 }, color: text },
+          grid: { color: grid }
+        },
+        x: {
+          ticks: { maxTicksLimit: 8, font: { size: 11 }, color: text },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- Init ----------
+if (location.protocol === 'file:') {
+  document.getElementById('fileBanner').style.display = 'block';
+}
+load();
+applyPrivacyMode();
+applyHiddenCols();
+applyTxCollapse();
+renderAll();
+const _tabsEl = document.getElementById('txTabs');
+if (_tabsEl) _tabsEl.addEventListener('scroll', updateTabsOverflow, { passive: true });
+refreshPrices();
+
+// ---------- PWA: registrar service worker ----------
+// Solo en http/https (no file://). En file:// los service workers no aplican.
+if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      // No es fatal — la app funciona sin SW, solo pierdes offline.
+      console.warn('No se pudo registrar el service worker:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
