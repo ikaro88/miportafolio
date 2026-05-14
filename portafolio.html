@@ -505,6 +505,9 @@
   [data-hide-cols~="unrealized"] [data-col="unrealized"],
   [data-hide-cols~="unrealizedPct"] [data-col="unrealizedPct"],
   [data-hide-cols~="todayChange"] [data-col="todayChange"] { display: none; }
+  /* Toggle del nombre completo del activo (subtítulo bajo el ticker).
+     Útil para compactar la columna Activo y ganar espacio horizontal en móvil. */
+  [data-hide-cols~="tickerName"] .ticker-name { display: none; }
 
   /* Row-level highlight para tickers con movimiento del día sobre el umbral */
   tr.alert-row > td:first-child {
@@ -846,6 +849,7 @@
               <button class="small" onclick="setAllCols(false)">Ocultar todas</button>
             </div>
             <div class="col-divider"></div>
+            <label class="col-item"><input type="checkbox" data-col-toggle="tickerName" onchange="toggleCol('tickerName', this.checked)"> Nombre del activo</label>
             <label class="col-item"><input type="checkbox" data-col-toggle="shares" onchange="toggleCol('shares', this.checked)"> Acciones</label>
             <label class="col-item"><input type="checkbox" data-col-toggle="avgPrice" onchange="toggleCol('avgPrice', this.checked)"> Precio prom.</label>
             <label class="col-item"><input type="checkbox" data-col-toggle="currentPrice" onchange="toggleCol('currentPrice', this.checked)"> Precio actual</label>
@@ -1313,7 +1317,7 @@ function updateTxCount() {
 }
 
 // ---------- Column visibility (Posiciones) ----------
-const POSITION_COLS = ['shares','avgPrice','currentPrice','costBasis','marketValue','unrealized','unrealizedPct'];
+const POSITION_COLS = ['tickerName','shares','avgPrice','currentPrice','costBasis','marketValue','unrealized','unrealizedPct'];
 function applyHiddenCols() {
   const table = document.getElementById('positionsTable');
   if (!table) return;
@@ -2230,6 +2234,44 @@ function forceRefreshPrices() {
   refreshPrices({ forceRefresh: true });
 }
 
+// Refrescar solo un ticker — útil cuando uno solo falló al cargar todos al inicio.
+// Ignora el caché para esa posición y vuelve a preguntarle al API (Twelve Data si hay key, Stooq si no).
+async function refreshSinglePosition(ticker) {
+  if (!ticker) return;
+  const btn = document.querySelector(`button[data-refresh-pos="${ticker}"]`);
+  const originalText = btn ? btn.textContent : null;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = `⏳ Actualizando ${ticker}…`;
+  }
+  try {
+    const data = await fetchTickerData(ticker, { forceRefresh: true });
+    state.prices[ticker] = {
+      price: data.currentPrice,
+      prevClose: data.prevClose,
+      asOf: new Date().toISOString().slice(0, 10)
+    };
+    state.seriesCache[ticker] = data.series;
+    saveSnapshotForToday(ticker, data.currentPrice);
+    save();
+    // Reconstruir historial para incluir el ticker actualizado en el chart
+    const tickers = Array.from(new Set(state.transactions.map(t => t.ticker)));
+    buildHistory(tickers);
+    renderAll();
+    toast(`${ticker} actualizado · ${fmt.usd(data.currentPrice)} (${data.proxy})`);
+  } catch (e) {
+    const msg = (e && e.message) || String(e);
+    const isRateLimited = /credits|rate|limit/i.test(msg);
+    toast(isRateLimited
+      ? `${ticker}: rate limit alcanzado. Espera 1 min y reintenta.`
+      : `${ticker}: no se pudo actualizar (${msg.slice(0, 80)})`);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = originalText || '🔄 Refrescar precio';
+    }
+  }
+}
+
 function showDiag() {
   alert('Diagnóstico de la última actualización:\n\n' + (state.diagnostic || 'sin información'));
 }
@@ -2581,7 +2623,10 @@ function renderPositions() {
             <div><strong>Dividendos recibidos:</strong> <span class="pos">${fmt.usd(p.dividends)}</span></div>
             <div><strong>G/P realizada:</strong> <span class="${p.realizedGain >= 0 ? 'pos' : 'neg'}">${fmt.usdSign(p.realizedGain)}</span></div>
             ${fx && p.hasPrice ? `<div><strong>Valor CLP:</strong> ${fmt.clp(p.marketValue * fx)}</div>` : ''}
-            <div style="margin-left:auto"><button class="small primary" onclick="event.stopPropagation(); prefillNewTxFor('${p.ticker}', '${escapeHtml(p.name || '')}')">+ Nueva transacción</button></div>
+            <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="small" data-refresh-pos="${p.ticker}" title="Volver a pedir el precio de ${p.ticker} al API (ignora caché)" onclick="event.stopPropagation(); refreshSinglePosition('${p.ticker}')">🔄 Refrescar precio</button>
+              <button class="small primary" onclick="event.stopPropagation(); prefillNewTxFor('${p.ticker}', '${escapeHtml(p.name || '')}')">+ Nueva transacción</button>
+            </div>
           </div>
           <table style="font-size:12px">
             <thead><tr><th>Fecha</th><th>Tipo</th><th>Acciones</th><th>Precio</th><th>Total</th><th>Notas</th><th></th></tr></thead>
