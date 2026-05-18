@@ -530,9 +530,134 @@
     color: var(--text-muted);
     font-weight: 500;
     margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    position: relative;
   }
   .ticker-delta.pos { color: var(--success); }
   .ticker-delta.neg { color: var(--danger); }
+  .slv-info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: .7;
+    transition: opacity .15s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .slv-info-btn:hover { opacity: 1; }
+  .slv-popover {
+    display: none;
+    position: absolute;
+    left: 0; top: calc(100% + 4px);
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    line-height: 1.6;
+    min-width: 200px;
+  }
+  .slv-popover.show { display: block; }
+
+  /* Notas / Recordatorios */
+  .notes-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .notes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .notes-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .notes-add-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .notes-add-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+  .notes-add-row input:focus { border-color: var(--primary); }
+  .notes-add-row button {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .notes-add-row button:hover { background: var(--primary-hover); }
+  .notes-list { list-style: none; margin: 0; padding: 0; }
+  .notes-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .notes-list li:last-child { border-bottom: none; }
+  .notes-list .note-text { flex: 1; word-break: break-word; }
+  .notes-list .note-text.done { text-decoration: line-through; opacity: .5; }
+  .notes-list .note-check {
+    width: 16px; height: 16px;
+    margin-top: 2px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .notes-list .note-del {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 15px;
+    padding: 0 2px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .notes-list .note-del:hover { color: var(--danger); }
+  .notes-empty {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-style: italic;
+    padding: 4px 0;
+  }
 
   /* Mini-tarjeta "Destacados de hoy" */
   .highlights {
@@ -834,6 +959,18 @@
 
   <!-- Highlights de hoy (aparece solo si hay movers sobre el umbral) -->
   <div id="highlights" class="highlights"></div>
+
+  <!-- Notas / Recordatorios -->
+  <div class="notes-box" id="notesBox">
+    <div class="notes-header">
+      <h3>📝 Notas y Recordatorios</h3>
+    </div>
+    <div class="notes-add-row">
+      <input type="text" id="noteInput" placeholder="Ej: Comprar UNH cuando llegue a $300..." onkeydown="if(event.key==='Enter')addNote()">
+      <button onclick="addNote()">Agregar</button>
+    </div>
+    <ul class="notes-list" id="notesList"></ul>
+  </div>
 
   <!-- Positions -->
   <section class="block">
@@ -1880,7 +2017,8 @@ function exportData() {
     version: 1,
     exportedAt: new Date().toISOString(),
     transactions: state.transactions,
-    manualFx: state.manualFx
+    manualFx: state.manualFx,
+    notes: loadNotes()
   }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1901,6 +2039,7 @@ function importDataFile(input) {
       if (state.transactions.length && !confirm('¿Reemplazar las transacciones actuales con las del archivo?')) return;
       state.transactions = data.transactions;
       state.manualFx = data.manualFx ?? null;
+      if (Array.isArray(data.notes)) { saveNotes(data.notes); renderNotes(); }
       save();
       toast('Datos importados');
       renderAll();
@@ -2571,8 +2710,8 @@ function renderPositions() {
       const arr = slv.pct > 0 ? '▲' : slv.pct < 0 ? '▼' : '·';
       const rel = fmtRelativeDate(slv.fromDate);
       const fullDate = new Date(slv.fromDate + 'T00:00:00').toLocaleDateString('es-CL', { day:'2-digit', month:'2-digit', year:'numeric' });
-      const tooltip = `Comparado con tu visita anterior\nFecha del snapshot: ${fullDate} (${rel})\nPrecio guardado: ${fmt.usd(slv.fromPrice)}\nPrecio actual: ${fmt.usd(p.currentPrice)}\nDiferencia: ${fmt.pct(slv.pct)}`;
-      slvBadge = `<div class="ticker-delta ${cls}" title="${escapeHtml(tooltip)}">${arr} ${fmt.pct(slv.pct)} vs visita anterior (${rel})</div>`;
+      const popoverHtml = `Comparado con visita anterior<br>Snapshot: ${fullDate} (${rel})<br>Precio guardado: ${fmt.usd(slv.fromPrice)}<br>Precio actual: ${fmt.usd(p.currentPrice)}<br>Diferencia: ${fmt.pct(slv.pct)}`;
+      slvBadge = `<div class="ticker-delta ${cls}">${arr} ${fmt.pct(slv.pct)} <span class="slv-info-btn" onclick="event.stopPropagation();toggleSlvPopover(this)" aria-label="Detalle visita anterior">i</span><div class="slv-popover">${popoverHtml}</div></div>`;
     }
     rows.push(`
       <tr class="clickable${isAlert ? ' alert-row' : ''}" onclick="toggleExpand('${p.ticker}')">
@@ -2815,6 +2954,54 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+// ---------- Notas / Recordatorios ----------
+function loadNotes() {
+  try { return JSON.parse(localStorage.getItem('portfolio_notes') || '[]'); } catch { return []; }
+}
+function saveNotes(notes) { localStorage.setItem('portfolio_notes', JSON.stringify(notes)); }
+function renderNotes() {
+  const notes = loadNotes();
+  const ul = document.getElementById('notesList');
+  if (!notes.length) { ul.innerHTML = '<li class="notes-empty">Sin notas. Agrega una arriba.</li>'; return; }
+  ul.innerHTML = notes.map((n, i) => `
+    <li>
+      <input type="checkbox" class="note-check" ${n.done ? 'checked' : ''} onchange="toggleNote(${i})">
+      <span class="note-text${n.done ? ' done' : ''}">${escapeHtml(n.text)}</span>
+      <button class="note-del" onclick="deleteNote(${i})" title="Eliminar">✕</button>
+    </li>`).join('');
+}
+function addNote() {
+  const inp = document.getElementById('noteInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  const notes = loadNotes();
+  notes.unshift({ text, done: false, created: Date.now() });
+  saveNotes(notes);
+  inp.value = '';
+  renderNotes();
+}
+function toggleNote(i) {
+  const notes = loadNotes();
+  if (notes[i]) { notes[i].done = !notes[i].done; saveNotes(notes); renderNotes(); }
+}
+function deleteNote(i) {
+  const notes = loadNotes();
+  notes.splice(i, 1);
+  saveNotes(notes);
+  renderNotes();
+}
+
+// ---------- SLV Popover ----------
+function toggleSlvPopover(btn) {
+  const pop = btn.nextElementSibling;
+  const showing = pop.classList.contains('show');
+  document.querySelectorAll('.slv-popover.show').forEach(p => p.classList.remove('show'));
+  if (!showing) pop.classList.add('show');
+}
+document.addEventListener('click', () => {
+  document.querySelectorAll('.slv-popover.show').forEach(p => p.classList.remove('show'));
+});
+
 // ---------- Init ----------
 if (location.protocol === 'file:') {
   document.getElementById('fileBanner').style.display = 'block';
@@ -2824,6 +3011,7 @@ applyPrivacyMode();
 applyHiddenCols();
 applyTxCollapse();
 renderAll();
+renderNotes();
 const _tabsEl = document.getElementById('txTabs');
 if (_tabsEl) _tabsEl.addEventListener('scroll', updateTabsOverflow, { passive: true });
 refreshPrices();
